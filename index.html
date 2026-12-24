@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HafalanKu PRO - Quran Memorization Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0b1120',
+              900: '#111827',
+              800: '#1e293b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.6); }
+
+    /* Tab fade transition */
+    .tab-panel { animation: fadeUp 0.25s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass border helpers */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+    html.dark .glass-card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Voice Recorder (100% offline CSS helpers) */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.18); }
+    }
+    .rec-pulse { animation: recPulse 1.1s ease-in-out infinite; }
+    .rec-bar {
+      width: 4px;
+      min-height: 6px;
+      border-radius: 9999px;
+      transition: height 0.08s ease;
+    }
+    .rec-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .rec-range::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+    .rec-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      width: 12px;
+      border-radius: 9999px;
+      background: #10b981;
+      margin-top: -3.5px;
+    }
+    .rec-range::-moz-range-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+    .rec-range::-moz-range-thumb {
+      height: 12px;
+      width: 12px;
+      border: none;
+      border-radius: 9999px;
+      background: #10b981;
+    }
+    .rec-item-seek {
+      height: 12px;
+    }
+    .rec-item-seek::-webkit-slider-runnable-track {
+      height: 4px;
+    }
+    .rec-item-seek::-webkit-slider-thumb {
+      height: 10px;
+      width: 10px;
+      margin-top: -3px;
+    }
+    .rec-item-seek::-moz-range-track {
+      height: 4px;
+    }
+    .rec-item-seek::-moz-range-thumb {
+      height: 10px;
+      width: 10px;
+    }
+  </style>
+
+  <meta name="theme-color" content="#047857" />
+  <meta name="description" content="HafalanKu PRO - Catatan dan pemantau hafalan Al-Qur'an." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 transition-colors duration-200">
+
+  <!-- ===================== ONBOARDING MODAL ===================== -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+            Selamat Datang di HafalanKu
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">PRO</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Personalisasi tracker hafalan 30 Juz Anda</p>
+        </div>
+      </div>
+
+      <form id="onboardingForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Nama Panggilan Anda</label>
+          <input id="onboardName" type="text" required placeholder="Mis: Ahmad, Fatimah..." class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Target Hafalan Harian (Ayat / Hari)</label>
+          <input id="onboardTarget" type="number" min="1" max="500" value="5" required class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Digunakan untuk menghitung estimasi tanggal khatam 6.236 ayat.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
+          Mulai Perjalanan Hafalan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== QUICK SURAH EDIT MODAL ===================== -->
+  <div id="surahModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalSurahNumber" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500">#1</span>
+            <h3 id="modalSurahLatin" class="text-lg font-extrabold">Al-Fatihah</h3>
+          </div>
+          <p id="modalSurahMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Juz 1 • Makkiyah • 7 ayat</p>
+        </div>
+        <span id="modalSurahArabic" class="font-arabic text-3xl text-emerald-500 leading-none">الفاتحة</span>
+      </div>
+
+      <form id="surahEditForm" class="space-y-4">
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Jumlah Ayat Dihafal</label>
+            <span class="text-xs font-bold text-emerald-500"><span id="modalAyatPreview">0</span> / <span id="modalAyatTotal">7</span> ayat</span>
+          </div>
+          <input id="modalAyatRange" type="range" min="0" max="7" value="0" class="w-full accent-emerald-500 cursor-pointer" />
+          <div class="flex items-center gap-2 mt-2">
+            <input id="modalAyatInput" type="number" min="0" max="7" value="0" class="w-24 rounded-xl px-3 py-2 text-sm text-center font-bold bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" id="modalMarkMutqin" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition">
+              Tandai Mutqin (Penuh)
+            </button>
+            <button type="button" id="modalMarkReset" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-white/10 transition">
+              0
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="modalRecordSurahBtn" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 border border-amber-500/30 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+          Rekam Suara Surah Ini
+        </button>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="closeSurahModal" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20 transition">Simpan Progres</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== RESET CONFIRM MODAL ===================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+      </div>
+      <h3 class="text-base font-extrabold mb-1">Reset Semua Data?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Seluruh progres 114 surah, riwayat setoran, dan rekaman suara lokal akan dihapus permanen dari penyimpanan browser Anda.</p>
+      <div class="flex gap-2">
+        <button id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">Batal</button>
+        <button id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">Ya, Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DELETE RECORDING CONFIRM MODAL ===================== -->
+  <div id="deleteRecModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+      </div>
+      <h3 class="text-base font-extrabold mb-1">Hapus Rekaman Ini?</h3>
+      <p id="deleteRecDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-5">Rekaman suara ini akan dihapus permanen dari penyimpanan lokal perangkat.</p>
+      <div class="flex gap-2">
+        <button id="cancelDeleteRecBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">Batal</button>
+        <button id="confirmDeleteRecBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EDIT RECORDING METADATA MODAL ===================== -->
+  <div id="editRecModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base font-extrabold">Edit Metadata & Evaluasi Rekaman</h3>
+          <p id="editRecSubMeta" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">-</p>
+        </div>
+        <button type="button" id="closeEditRecModalX" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="editRecForm" class="space-y-3.5">
+        <div>
+          <label for="editRecSantri" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Nama Santri</label>
+          <input id="editRecSantri" type="text" maxlength="60" list="recSantriList" placeholder="Mis: Ahmad, Fatimah..." class="w-full rounded-xl px-3.5 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label for="editRecSurah" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Surah</label>
+            <select id="editRecSurah" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label for="editRecType" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jenis</label>
+            <select id="editRecType" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Ziyadah">Ziyadah</option>
+              <option value="Muroja'ah">Muroja'ah</option>
+            </select>
+          </div>
+        </div>
+        <div id="editRecRangeWrap" class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="editRecFrom" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Dari Ayat</label>
+            <input id="editRecFrom" type="number" min="1" placeholder="1" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="editRecTo" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Sampai Ayat</label>
+            <input id="editRecTo" type="number" min="1" placeholder="5" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label for="editRecStatus" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Status Evaluasi</label>
+          <select id="editRecStatus" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Belum Dinilai">Belum Dinilai</option>
+            <option value="Perlu Diulang">Perlu Diulang</option>
+            <option value="Lancar">Lancar</option>
+            <option value="Mutqin">Mutqin</option>
+          </select>
+        </div>
+        <div>
+          <label for="editRecNote" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Catatan Evaluasi / Tajwid</label>
+          <textarea id="editRecNote" rows="2" maxlength="300" placeholder="Mis: Perhatikan mad dan ghunnah ayat 3..." class="w-full rounded-xl px-3.5 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancelEditRecBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20 transition">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Santri Autocomplete Datalist -->
+  <datalist id="recSantriList"></datalist>
+
+  <!-- ===================== DESKTOP SIDEBAR ===================== -->
+  <aside class="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-white/10 z-30">
+    <!-- Brand -->
+    <div class="p-5 flex items-center gap-3 border-b border-slate-200 dark:border-white/5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold text-base tracking-tight truncate">HafalanKu</span>
+          <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">PRO</span>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Quran Tracker 30 Juz</p>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <nav class="flex-1 p-3.5 space-y-1.5">
+      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button data-tab="surah" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <span>Daftar 114 Surah</span>
+      </button>
+      <button data-tab="log" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Log Setoran</span>
+      </button>
+      <button data-tab="rekam" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+        <span class="flex-1 text-left">Rekam Suara</span>
+        <span id="navRecDot" class="hidden w-2 h-2 rounded-full bg-rose-500 rec-pulse"></span>
+        <span id="navRecCountBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0</span>
+      </button>
+      <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Pengaturan & Data</span>
+      </button>
+    </nav>
+
+    <!-- User & Theme -->
+    <div class="p-4 border-t border-slate-200 dark:border-white/5 space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <div class="min-w-0">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Penghafal</p>
+          <p id="sidebarUserName" class="text-xs font-bold truncate">Sahabat Qur'an</p>
+        </div>
+        <button id="themeToggleDesktop" class="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-amber-500 dark:text-amber-400 transition" title="Ganti Tema">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+        </button>
+      </div>
+      <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-300">
+        <span class="font-bold">100% Offline-Ready</span> • Tersimpan aman di browser Anda.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MOBILE TOP HEADER ===================== -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/85 dark:bg-[#111827]/85 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="font-extrabold text-sm">HafalanKu</span>
+        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">PRO</span>
+      </div>
+    </div>
+    <button id="themeToggleMobile" class="p-2 rounded-xl bg-slate-100 dark:bg-white/5 text-amber-500" title="Ganti Tema">
+      <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="lg:ml-64 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl mx-auto">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Greeting & Quick Action -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-0.5">Dashboard Utama</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Assalamu'alaikum, <span id="dashUserName" class="text-emerald-600 dark:text-emerald-400">Sahabat Qur'an</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Istiqomah sedikit demi sedikit lebih baik menuju Khatam 30 Juz.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="switchTab('rekam')" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-sm font-bold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+            Rekam Hafalan
+          </button>
+          <button onclick="switchTab('log')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-500/25 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Catat Setoran
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Progress + 4 Stat Cards -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Hero Circular Progress Ring -->
+        <div class="xl:col-span-5 glass-card rounded-2xl p-6 flex items-center gap-6">
+          <div class="relative w-28 h-28 shrink-0">
+            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-white/10" />
+              <circle id="heroProgressCircle" cx="60" cy="60" r="50" fill="none" stroke="url(#emeraldGold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="transition-all duration-700" />
+              <defs>
+                <linearGradient id="emeraldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="heroPercent" class="text-2xl font-extrabold tracking-tight">0%</span>
+              <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">30 Juz</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-2">Progres Keseluruhan</span>
+            <p class="text-2xl font-extrabold"><span id="heroVerses">0</span> <span class="text-sm font-medium text-slate-500 dark:text-slate-400">/ 6.236 ayat</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sisa <strong id="heroRemaining" class="text-slate-800 dark:text-slate-200">6.236</strong> ayat menuju Khatam.</p>
+          </div>
+        </div>
+
+        <!-- 4 Stat Cards -->
+        <div class="xl:col-span-7 grid grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Ayat Dihafal</span>
+            <div class="mt-2">
+              <p id="statTotalAyat" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">dari 6.236 ayat</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Surah Mutqin</span>
+            <div class="mt-2">
+              <p class="text-2xl font-extrabold"><span id="statMutqin">0</span> <span class="text-xs font-normal text-slate-500">/ 114</span></p>
+              <p class="text-[11px] text-emerald-600 dark:text-emerald-400">Selesai penuh</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sedang Dihafal</span>
+            <div class="mt-2">
+              <p id="statProses" class="text-2xl font-extrabold text-amber-500">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">surah dalam proses</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Streak Harian</span>
+            <div class="mt-2">
+              <p class="text-2xl font-extrabold text-amber-500"><span id="statStreak">0</span> <span class="text-xs font-normal text-slate-500">hari</span></p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">berturut-turut</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heatmap & Quick Khatam Calculator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 12-Week Activity Heatmap -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold">Heatmap Aktivitas 12 Minggu</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Intensitas setoran harian (Ziyadah & Muroja'ah)</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+              <span>Kurang</span>
+              <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-[#1e293b]"></span>
+              <span class="w-3 h-3 rounded-sm bg-emerald-900/60 dark:bg-emerald-900"></span>
+              <span class="w-3 h-3 rounded-sm bg-emerald-600/80 dark:bg-emerald-600"></span>
+              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span>
+              <span>Banyak</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-1">
+            <div id="heatmapGrid" class="inline-grid grid-flow-col grid-rows-7 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Quick Khatam Calculator -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-emerald-500/5 via-transparent to-amber-500/5">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold">Kalkulator Estimasi Khatam</h2>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">30 Juz</span>
+            </div>
+            <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">Target Harian (Ayat / Hari)</label>
+            <div class="flex items-center gap-2">
+              <input id="calcDailyInput" type="number" min="1" max="500" value="5" class="w-24 rounded-xl px-3 py-2 text-sm font-bold text-center bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="text-xs text-slate-500 dark:text-slate-400">ayat setiap hari</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200 dark:border-white/10 grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Sisa Waktu</p>
+              <p class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400"><span id="calcDaysLeft">1.248</span> <span class="text-xs font-medium">hari</span></p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Perkiraan Khatam</p>
+              <p id="calcKhatamDate" class="text-sm font-extrabold text-amber-500 leading-tight mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Setoran Preview -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold">Riwayat Setoran Terakhir</h2>
+          <button onclick="switchTab('log')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Lihat Semua →</button>
+        </div>
+        <div id="dashRecentLogs" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAFTAR 114 SURAH ==================== -->
+    <section id="tab-surah" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-0.5">Al-Qur'an Lengkap</p>
+          <h1 class="text-2xl font-extrabold tracking-tight">Daftar 114 Surah</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total akurat 6.236 ayat. Klik kartu surah untuk memperbarui progres hafalan.</p>
+        </div>
+        <span id="surahResultCount" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Menampilkan 114 surah</span>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="glass-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input id="surahSearch" type="text" placeholder="Cari Latin, Arab, atau nomor..." class="w-full pl-10 pr-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <select id="filterJuz" class="px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">Semua Juz (1–30)</option>
+        </select>
+        <select id="filterType" class="px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">Semua Kategori</option>
+          <option value="Makkiyah">Makkiyah</option>
+          <option value="Madaniyah">Madaniyah</option>
+        </select>
+        <select id="filterStatus" class="px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">Semua Status</option>
+          <option value="Belum">Belum Mulai</option>
+          <option value="Proses">Proses</option>
+          <option value="Mutqin">Mutqin</option>
+        </select>
+      </div>
+
+      <!-- Surah Grid -->
+      <div id="surahGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: LOG ZIYADAH & MUROJA'AH ==================== -->
+    <section id="tab-log" class="tab-panel hidden space-y-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-0.5">Jurnal Harian</p>
+        <h1 class="text-2xl font-extrabold tracking-tight">Log Ziyadah & Muroja'ah</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Setiap catatan <strong>Ziyadah</strong> otomatis memperbarui progres ayat surah terkait.</p>
+      </div>
+
+      <!-- Log Form -->
+      <form id="logForm" class="glass-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Tanggal</label>
+          <input id="logDate" type="date" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jenis Setoran</label>
+          <select id="logType" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Ziyadah">Ziyadah (Baru)</option>
+            <option value="Muroja'ah">Muroja'ah (Ulang)</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Surah (1–114)</label>
+          <select id="logSurah" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Dari Ayat</label>
+          <input id="logFrom" type="number" min="1" max="7" value="1" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Sampai Ayat</label>
+          <input id="logTo" type="number" min="1" max="7" value="5" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-2">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Penilaian Kualitas</label>
+          <select id="logQuality" required class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Mumtaz">Mumtaz (Sangat Lancar)</option>
+            <option value="Jayyid Jiddan">Jayyid Jiddan (Lancar)</option>
+            <option value="Jayyid">Jayyid (Cukup)</option>
+            <option value="Perlu Ulang">Perlu Ulang</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Catatan (Opsional)</label>
+          <input id="logNote" type="text" placeholder="Mis: Perhatikan mad dan ghunnah ayat 3..." class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 transition">Simpan</button>
+        </div>
+      </form>
+
+      <!-- History Filters & Table -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <button data-logfilter="all" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Semua</button>
+            <button data-logfilter="Ziyadah" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Ziyadah</button>
+            <button data-logfilter="Muroja'ah" class="log-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Muroja'ah</button>
+          </div>
+          <input id="logSearch" type="text" placeholder="Cari surah atau catatan..." class="sm:w-64 rounded-xl px-3 py-1.5 text-xs bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[680px]">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
+                <th class="py-2.5 px-3">Tanggal</th>
+                <th class="py-2.5 px-3">Jenis</th>
+                <th class="py-2.5 px-3">Surah</th>
+                <th class="py-2.5 px-3">Ayat</th>
+                <th class="py-2.5 px-3">Penilaian</th>
+                <th class="py-2.5 px-3">Catatan</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody" class="divide-y divide-slate-200/70 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REKAM SUARA HAFALAN (MULTI-TAKE & EVALUASI) ==================== -->
+    <section id="tab-rekam" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-0.5">Audio Hafalan Lokal • Multi-Take</p>
+          <h1 class="text-2xl font-extrabold tracking-tight">Rekam Suara Hafalan</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Simpan percobaan rekaman (<em>multi-take</em>) per rentang ayat, beri status evaluasi, dan putar ulang 100% offline.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0 self-start sm:self-auto">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="recStorageBadge">0 rekaman • 0 KB</span>
+        </div>
+      </div>
+
+      <!-- Main Recorder Card -->
+      <div id="recMainCard" class="glass-card rounded-2xl p-5 sm:p-7 max-w-3xl mx-auto">
+        <!-- Metadata & Verse Range -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+          <div class="sm:col-span-5">
+            <label for="recSantriInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Nama Santri (opsional)</label>
+            <input id="recSantriInput" type="text" maxlength="60" list="recSantriList" placeholder="Mis: Ahmad, Fatimah..." class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="recSurahSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Surah (opsional)</label>
+            <select id="recSurahSelect" class="w-full rounded-xl px-3 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">Tanpa label surah</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="recTypeSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jenis Setoran</label>
+            <select id="recTypeSelect" class="w-full rounded-xl px-3 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Ziyadah">Ziyadah (Baru)</option>
+              <option value="Muroja'ah">Muroja'ah (Ulang)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional Verse Range + Initial Evaluation Status + Note -->
+        <div id="recMetaExtraWrap" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+          <div id="recAyatRangeWrap" class="sm:col-span-4 hidden grid-cols-2 gap-2">
+            <div>
+              <label for="recFromAyat" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Dari Ayat</label>
+              <input id="recFromAyat" type="number" min="1" value="1" class="w-full rounded-xl px-3 py-2 text-sm font-bold text-center bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="recToAyat" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Sampai Ayat</label>
+              <input id="recToAyat" type="number" min="1" value="5" class="w-full rounded-xl px-3 py-2 text-sm font-bold text-center bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div id="recEvalColWrap" class="sm:col-span-4">
+            <label for="recEvalSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Status Evaluasi Awal</label>
+            <select id="recEvalSelect" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Belum Dinilai">Belum Dinilai</option>
+              <option value="Perlu Diulang">Perlu Diulang</option>
+              <option value="Lancar">Lancar</option>
+              <option value="Mutqin">Mutqin</option>
+            </select>
+          </div>
+          <div id="recNoteColWrap" class="sm:col-span-8">
+            <label for="recNoteInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Catatan Tajwid / Evaluasi (opsional)</label>
+            <input id="recNoteInput" type="text" maxlength="300" placeholder="Mis: Perhatikan dengung ayat 3, tempo sudah tenang..." class="w-full rounded-xl px-3.5 py-2 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Live Next Take Hint -->
+        <div id="recNextTakeHint" class="hidden mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="recNextTakeText" class="font-semibold text-emerald-700 dark:text-emerald-300"></span>
+          <span id="recNextTakeHistory" class="text-slate-600 dark:text-slate-400 font-medium"></span>
+        </div>
+
+        <!-- Status, Timer & Live Level Meter -->
+        <div class="rounded-2xl bg-slate-100/80 dark:bg-[#0b1120]/70 border border-slate-200/80 dark:border-white/5 px-5 py-6 text-center mb-5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold mb-2">
+            <span id="recStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span id="recStatusLabel" class="text-slate-600 dark:text-slate-300">Siap Merekam</span>
+          </div>
+          <div id="recTimer" class="text-4xl sm:text-5xl font-extrabold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100">00:00</div>
+          <div id="recVisualizer" class="h-10 mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+            <div class="rec-bar bg-emerald-500/40" style="height:8px"></div>
+          </div>
+
+          <!-- Latest Recording Mini Progress Bar & Quick Self-Eval -->
+          <div id="recLatestPlayerBar" class="hidden mt-5 pt-4 border-t border-slate-200 dark:border-white/10 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="recLatestTakeChip" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Take #1</span>
+                <span id="recLatestTitle" class="font-bold text-slate-800 dark:text-slate-200 truncate">Rekaman Terbaru</span>
+              </div>
+              <span id="recLatestTime" class="font-mono text-slate-500 dark:text-slate-400 shrink-0">00:00 / 00:00</span>
+            </div>
+            <input id="recLatestSeek" type="range" min="0" max="100" value="0" class="rec-range w-full" aria-label="Posisi putar ulang" />
+
+            <!-- Quick 1-Tap Evaluation for Latest Recording -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Evaluasi Cepat Take Terbaru:</span>
+              <div id="recQuickEvalBtns" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-qeval="Perlu Diulang" class="rec-qeval-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition">Perlu Diulang</button>
+                <button type="button" data-qeval="Lancar" class="rec-qeval-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition">Lancar</button>
+                <button type="button" data-qeval="Mutqin" class="rec-qeval-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition">Mutqin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Controls: Rekam Suara & Putar Ulang -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="recRecordBtn" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition">
+            <svg id="recRecordIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+            <span id="recRecordBtnText">Rekam Suara</span>
+          </button>
+          <button type="button" id="recReplayBtn" disabled class="w-full py-4 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-200 dark:disabled:bg-white/10 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2.5 transition">
+            <svg id="recReplayIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            <span id="recReplayBtnText">Putar Ulang</span>
+          </button>
+        </div>
+
+        <!-- Inline Error Box (only shown if mic blocked/unsupported) -->
+        <div id="recErrorBox" class="hidden mt-4 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs text-rose-600 dark:text-rose-300 leading-relaxed"></div>
+
+        <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-4">
+          Audio tersimpan 100% lokal di perangkat (IndexedDB) • Privat & tidak diunggah ke server.
+        </p>
+      </div>
+
+      <!-- Saved Local Recordings List (Grouped Multi-Take & Flat View) -->
+      <div class="glass-card rounded-2xl p-5 max-w-3xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Riwayat Rekaman & Multi-Take</h2>
+            <p id="recListCount" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 rekaman</p>
+          </div>
+          <!-- View Mode Toggle -->
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-[#1e293b] p-1 border border-slate-200 dark:border-white/10 self-start sm:self-auto">
+            <button type="button" data-recview="grouped" class="rec-view-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition">Grup per Ayat</button>
+            <button type="button" data-recview="flat" class="rec-view-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition">Semua Kronologis</button>
+          </div>
+        </div>
+
+        <!-- Evaluation Status Filter Pills -->
+        <div id="recStatusSummaryBar" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-recstatus="all" class="rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition">Semua (<span id="cntRecAll">0</span>)</button>
+          <button type="button" data-recstatus="Mutqin" class="rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition">Mutqin (<span id="cntRecMutqin">0</span>)</button>
+          <button type="button" data-recstatus="Lancar" class="rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition">Lancar (<span id="cntRecLancar">0</span>)</button>
+          <button type="button" data-recstatus="Perlu Diulang" class="rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition">Perlu Diulang (<span id="cntRecUlang">0</span>)</button>
+          <button type="button" data-recstatus="Belum Dinilai" class="rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition">Belum Dinilai (<span id="cntRecBelum">0</span>)</button>
+        </div>
+
+        <!-- Search & Surah Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="recSearchInput" type="text" placeholder="Cari santri, surah, atau catatan..." class="sm:col-span-2 rounded-xl px-3.5 py-2 text-xs bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="recFilterSurah" class="rounded-xl px-3 py-2 text-xs bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Surah</option>
+          </select>
+        </div>
+
+        <div id="recListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PENGATURAN & DATA ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-0.5">Manajemen Akun</p>
+        <h1 class="text-2xl font-extrabold tracking-tight">Pengaturan & Data</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Kelola profil, target harian, dan penyimpanan lokal perangkat Anda.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Profile & Target -->
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="text-sm font-bold mb-4">Profil & Target Harian</h2>
+          <form id="settingsForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Nama Pengguna</label>
+              <input id="settingsName" type="text" required class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Target Harian (Ayat / Hari)</label>
+              <input id="settingsTarget" type="number" min="1" max="500" required class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 transition">Simpan Pengaturan</button>
+          </form>
+        </div>
+
+        <!-- Local Storage & Reset -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h2 class="text-sm font-bold">Penyimpanan Lokal & Reset Data</h2>
+            <p class="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 px-3.5 py-3 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <strong>100% Lokal & Privat:</strong> Seluruh progres 114 surah, log setoran, dan profil tersimpan di penyimpanan browser perangkat ini (<em>localStorage</em>). File rekaman suara tersimpan terpisah di <em>IndexedDB</em> dan dapat diunduh satu per satu di tab <strong>Rekam Suara</strong>.
+            </p>
+            <p class="rounded-xl bg-rose-500/5 border border-rose-500/20 px-3.5 py-2.5 text-[11px] text-rose-600 dark:text-rose-300 leading-relaxed">
+              Menghapus data di bawah akan mengosongkan seluruh progres hafalan, riwayat setoran, serta rekaman suara lokal secara permanen.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-white/10">
+            <button id="openResetModalBtn" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/25 text-sm font-bold transition">
+              Reset Semua Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== MOBILE BOTTOM NAV ===================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 grid grid-cols-5 py-1.5 px-1">
+    <button data-tab="dashboard" class="nav-btn-mob flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+      Dashboard
+    </button>
+    <button data-tab="surah" class="nav-btn-mob flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+      114 Surah
+    </button>
+    <button data-tab="log" class="nav-btn-mob flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Setoran
+    </button>
+    <button data-tab="rekam" class="nav-btn-mob relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+      <span id="mobRecDot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-rose-500 rec-pulse"></span>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+      Rekam
+    </button>
+    <button data-tab="settings" class="nav-btn-mob flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Data
+    </button>
+  </nav>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-300 px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-950 text-white text-xs font-semibold shadow-2xl border border-emerald-500/40 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Berhasil disimpan!</span>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. COMPLETE 114 SURAHS OF AL-QUR'AN (EXACT TOTAL: 6,236 AYAHS)
+          Tuple: [number, latinName, arabicName, totalAyahs, startingJuz, type]
+    ===================================================================== */
+    const RAW_SURAHS = [
+      [1,"Al-Fatihah","الفاتحة",7,1,"Makkiyah"],
+      [2,"Al-Baqarah","البقرة",286,1,"Madaniyah"],
+      [3,"Ali 'Imran","آل عمران",200,3,"Madaniyah"],
+      [4,"An-Nisa'","النساء",176,4,"Madaniyah"],
+      [5,"Al-Ma'idah","المائدة",120,6,"Madaniyah"],
+      [6,"Al-An'am","الأنعام",165,7,"Makkiyah"],
+      [7,"Al-A'raf","الأعراف",206,8,"Makkiyah"],
+      [8,"Al-Anfal","الأنفال",75,9,"Madaniyah"],
+      [9,"At-Taubah","التوبة",129,10,"Madaniyah"],
+      [10,"Yunus","يونس",109,11,"Makkiyah"],
+      [11,"Hud","هود",123,11,"Makkiyah"],
+      [12,"Yusuf","يوسف",111,12,"Makkiyah"],
+      [13,"Ar-Ra'd","الرعد",43,13,"Madaniyah"],
+      [14,"Ibrahim","إبراهيم",52,13,"Makkiyah"],
+      [15,"Al-Hijr","الحجر",99,14,"Makkiyah"],
+      [16,"An-Nahl","النحل",128,14,"Makkiyah"],
+      [17,"Al-Isra'","الإسراء",111,15,"Makkiyah"],
+      [18,"Al-Kahfi","الكهف",110,15,"Makkiyah"],
+      [19,"Maryam","مريم",98,16,"Makkiyah"],
+      [20,"Taha","طه",135,16,"Makkiyah"],
+      [21,"Al-Anbiya'","الأنبياء",112,17,"Makkiyah"],
+      [22,"Al-Hajj","الحج",78,17,"Madaniyah"],
+      [23,"Al-Mu'minun","المؤمنون",118,18,"Makkiyah"],
+      [24,"An-Nur","النور",64,18,"Madaniyah"],
+      [25,"Al-Furqan","الفرقان",77,18,"Makkiyah"],
+      [26,"Ash-Shu'ara'","الشعراء",227,19,"Makkiyah"],
+      [27,"An-Naml","النمل",93,19,"Makkiyah"],
+      [28,"Al-Qasas","القصص",88,20,"Makkiyah"],
+      [29,"Al-'Ankabut","العنكبوت",69,20,"Makkiyah"],
+      [30,"Ar-Rum","الروم",60,21,"Makkiyah"],
+      [31,"Luqman","لقمان",34,21,"Makkiyah"],
+      [32,"As-Sajdah","السجدة",30,21,"Makkiyah"],
+      [33,"Al-Ahzab","الأحزاب",73,21,"Madaniyah"],
+      [34,"Saba'","سبأ",54,22,"Makkiyah"],
+      [35,"Fatir","فاطر",45,22,"Makkiyah"],
+      [36,"Yasin","يس",83,22,"Makkiyah"],
+      [37,"As-Saffat","الصافات",182,23,"Makkiyah"],
+      [38,"Sad","ص",88,23,"Makkiyah"],
+      [39,"Az-Zumar","الزمر",75,23,"Makkiyah"],
+      [40,"Ghafir","غافر",85,24,"Makkiyah"],
+      [41,"Fussilat","فصلت",54,24,"Makkiyah"],
+      [42,"Ash-Shura","الشورى",53,25,"Makkiyah"],
+      [43,"Az-Zukhruf","الزخرف",89,25,"Makkiyah"],
+      [44,"Ad-Dukhan","الدخان",59,25,"Makkiyah"],
+      [45,"Al-Jathiyah","الجاثية",37,25,"Makkiyah"],
+      [46,"Al-Ahqaf","الأحقاف",35,26,"Makkiyah"],
+      [47,"Muhammad","محمد",38,26,"Madaniyah"],
+      [48,"Al-Fath","الفتح",29,26,"Madaniyah"],
+      [49,"Al-Hujurat","الحجرات",18,26,"Madaniyah"],
+      [50,"Qaf","ق",45,26,"Makkiyah"],
+      [51,"Adh-Dhariyat","الذاريات",60,26,"Makkiyah"],
+      [52,"At-Tur","الطور",49,27,"Makkiyah"],
+      [53,"An-Najm","النجم",62,27,"Makkiyah"],
+      [54,"Al-Qamar","القمر",55,27,"Makkiyah"],
+      [55,"Ar-Rahman","الرحمن",78,27,"Madaniyah"],
+      [56,"Al-Waqi'ah","الواقعة",96,27,"Makkiyah"],
+      [57,"Al-Hadid","الحديد",29,27,"Madaniyah"],
+      [58,"Al-Mujadilah","المجادلة",22,28,"Madaniyah"],
+      [59,"Al-Hashr","الحشر",24,28,"Madaniyah"],
+      [60,"Al-Mumtahanah","الممتحنة",13,28,"Madaniyah"],
+      [61,"As-Saff","الصف",14,28,"Madaniyah"],
+      [62,"Al-Jumu'ah","الجمعة",11,28,"Madaniyah"],
+      [63,"Al-Munafiqun","المنافقون",11,28,"Madaniyah"],
+      [64,"At-Taghabun","التغابن",18,28,"Madaniyah"],
+      [65,"At-Talaq","الطلاق",12,28,"Madaniyah"],
+      [66,"At-Tahrim","التحريم",12,28,"Madaniyah"],
+      [67,"Al-Mulk","الملك",30,29,"Makkiyah"],
+      [68,"Al-Qalam","القلم",52,29,"Makkiyah"],
+      [69,"Al-Haqqah","الحاقة",52,29,"Makkiyah"],
+      [70,"Al-Ma'arij","المعارج",44,29,"Makkiyah"],
+      [71,"Nuh","نوح",28,29,"Makkiyah"],
+      [72,"Al-Jinn","الجن",28,29,"Makkiyah"],
+      [73,"Al-Muzzammil","المزمل",20,29,"Makkiyah"],
+      [74,"Al-Muddaththir","المدثر",56,29,"Makkiyah"],
+      [75,"Al-Qiyamah","القيامة",40,29,"Makkiyah"],
+      [76,"Al-Insan","الإنسان",31,29,"Madaniyah"],
+      [77,"Al-Mursalat","المرسلات",50,29,"Makkiyah"],
+      [78,"An-Naba'","النبأ",40,30,"Makkiyah"],
+      [79,"An-Nazi'at","النازعات",46,30,"Makkiyah"],
+      [80,"'Abasa","عبس",42,30,"Makkiyah"],
+      [81,"At-Takwir","التكوير",29,30,"Makkiyah"],
+      [82,"Al-Infitar","الانفطار",19,30,"Makkiyah"],
+      [83,"Al-Mutaffifin","المطففين",36,30,"Makkiyah"],
+      [84,"Al-Inshiqaq","الانشقاق",25,30,"Makkiyah"],
+      [85,"Al-Buruj","البروج",22,30,"Makkiyah"],
+      [86,"At-Tariq","الطارق",17,30,"Makkiyah"],
+      [87,"Al-A'la","الأعلى",19,30,"Makkiyah"],
+      [88,"Al-Ghashiyah","الغاشية",26,30,"Makkiyah"],
+      [89,"Al-Fajr","الفجر",30,30,"Makkiyah"],
+      [90,"Al-Balad","البلد",20,30,"Makkiyah"],
+      [91,"Ash-Shams","الشمس",15,30,"Makkiyah"],
+      [92,"Al-Lail","الليل",21,30,"Makkiyah"],
+      [93,"Ad-Duha","الضحى",11,30,"Makkiyah"],
+      [94,"Ash-Sharh","الشرح",8,30,"Makkiyah"],
+      [95,"At-Tin","التين",8,30,"Makkiyah"],
+      [96,"Al-'Alaq","العلق",19,30,"Makkiyah"],
+      [97,"Al-Qadr","القدر",5,30,"Makkiyah"],
+      [98,"Al-Bayyinah","البينة",8,30,"Madaniyah"],
+      [99,"Az-Zalzalah","الزلزلة",8,30,"Madaniyah"],
+      [100,"Al-'Adiyat","العاديات",11,30,"Makkiyah"],
+      [101,"Al-Qari'ah","القارعة",11,30,"Makkiyah"],
+      [102,"At-Takathur","التكاثر",8,30,"Makkiyah"],
+      [103,"Al-'Asr","العصر",3,30,"Makkiyah"],
+      [104,"Al-Humazah","الهمزة",9,30,"Makkiyah"],
+      [105,"Al-Fil","الفيل",5,30,"Makkiyah"],
+      [106,"Quraish","قريش",4,30,"Makkiyah"],
+      [107,"Al-Ma'un","الماعون",7,30,"Makkiyah"],
+      [108,"Al-Kauthar","الكوثر",3,30,"Makkiyah"],
+      [109,"Al-Kafirun","الكافرون",6,30,"Makkiyah"],
+      [110,"An-Nasr","النصر",3,30,"Madaniyah"],
+      [111,"Al-Masad","المسد",5,30,"Makkiyah"],
+      [112,"Al-Ikhlas","الإخلاص",4,30,"Makkiyah"],
+      [113,"Al-Falaq","الفلق",5,30,"Makkiyah"],
+      [114,"An-Nas","الناس",6,30,"Makkiyah"]
+    ];
+
+    const SURAHS = RAW_SURAHS.map(([number, latin, arabic, ayahs, juz, type]) => ({
+      number, latin, arabic, ayahs, juz, type
+    }));
+    const TOTAL_QURAN_AYAHS = SURAHS.reduce((sum, s) => sum + s.ayahs, 0); // 6236
+    const STORAGE_KEY = 'hafalanku_pro_v1';
+
+    /* =====================================================================
+       2. STATE & STORAGE
+    ===================================================================== */
+    const defaultState = () => ({
+      onboarded: false,
+      theme: 'dark',
+      user: { name: "Sahabat Qur'an", dailyTarget: 5 },
+      progress: {}, // { [surahNumber]: memorizedCount }
+      logs: []      // [{ id, date, type, surahNumber, surahName, from, to, count, quality, note }]
+    });
+
+    let state = defaultState();
+    let activeModalSurah = null;
+    let activeLogFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...defaultState(),
+            ...parsed,
+            user: { ...defaultState().user, ...(parsed.user || {}) },
+            progress: parsed.progress || {},
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+        }
+      } catch (e) {
+        console.warn('Gagal membaca localStorage:', e);
+      }
+      applyTheme(state.theme === 'light' ? 'light' : 'dark');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal.');
+      }
+    }
+
+    /* =====================================================================
+       3. HELPERS
+    ===================================================================== */
+    function getTodayISO() {
+      const now = new Date();
+      return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function escapeHTML(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    }
+
+    function toggleTheme() {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      saveState();
+    }
+
+    function getMemorized(num) {
+      const s = SURAHS.find(x => x.number === Number(num));
+      if (!s) return 0;
+      return Math.max(0, Math.min(s.ayahs, Number(state.progress[num] || 0)));
+    }
+
+    function getStatus(memorized, total) {
+      if (memorized <= 0) return 'Belum';
+      if (memorized >= total) return 'Mutqin';
+      return 'Proses';
+    }
+
+    function calculateStreak() {
+      if (!state.logs.length) return 0;
+      const dates = [...new Set(state.logs.map(l => l.date))].sort().reverse();
+      const today = getTodayISO();
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yesterday = new Date(y.getTime() - y.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      if (dates[0] !== today && dates[0] !== yesterday) return 0;
+      let streak = 1;
+      let cursor = new Date(dates[0] + 'T00:00:00');
+      for (let i = 1; i < dates.length; i++) {
+        const prev = new Date(dates[i] + 'T00:00:00');
+        const diff = Math.round((cursor - prev) / 86400000);
+        if (diff === 1) { streak++; cursor = prev; } else { break; }
+      }
+      return streak;
+    }
+
+    function syncLogBounds() {
+      const surahNum = Number(document.getElementById('logSurah').value);
+      const s = SURAHS.find(x => x.number === surahNum);
+      if (!s) return;
+      const fromEl = document.getElementById('logFrom');
+      const toEl = document.getElementById('logTo');
+      fromEl.max = s.ayahs;
+      toEl.max = s.ayahs;
+      if (Number(fromEl.value) > s.ayahs || Number(fromEl.value) < 1) fromEl.value = 1;
+      if (Number(toEl.value) > s.ayahs || Number(toEl.value) < Number(fromEl.value)) {
+        toEl.value = Math.min(s.ayahs, Math.max(Number(fromEl.value), 5));
+      }
+    }
+
+    /* =====================================================================
+       4. NAVIGATION
+    ===================================================================== */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition';
+      });
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn-mob relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400 transition'
+          : 'nav-btn-mob relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition';
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'surah') renderSurahs();
+      if (tab === 'log') renderLogs();
+      if (tab === 'rekam') renderRecordings();
+      if (tab === 'settings') {
+        document.getElementById('settingsName').value = state.user.name;
+        document.getElementById('settingsTarget').value = state.user.dailyTarget;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       5. DASHBOARD, HEATMAP & KHATAM CALCULATOR
+    ===================================================================== */
+    function renderDashboard() {
+      let totalMem = 0, mutqin = 0, proses = 0;
+      SURAHS.forEach(s => {
+        const m = getMemorized(s.number);
+        totalMem += m;
+        if (m >= s.ayahs) mutqin++;
+        else if (m > 0) proses++;
+      });
+
+      const pct = (totalMem / TOTAL_QURAN_AYAHS) * 100;
+      const pctText = pct > 0 && pct < 1 ? pct.toFixed(2) : Math.round(pct);
+      const remaining = Math.max(0, TOTAL_QURAN_AYAHS - totalMem);
+      const streak = calculateStreak();
+
+      document.getElementById('dashUserName').textContent = state.user.name;
+      document.getElementById('sidebarUserName').textContent = state.user.name;
+      document.getElementById('heroPercent').textContent = `${pctText}%`;
+      document.getElementById('heroVerses').textContent = totalMem.toLocaleString('id-ID');
+      document.getElementById('heroRemaining').textContent = remaining.toLocaleString('id-ID');
+      document.getElementById('statTotalAyat').textContent = totalMem.toLocaleString('id-ID');
+      document.getElementById('statMutqin').textContent = mutqin;
+      document.getElementById('statProses').textContent = proses;
+      document.getElementById('statStreak').textContent = streak;
+
+      // Circular progress ring (circumference = 2 * pi * 50 = 314.16)
+      const circ = 2 * Math.PI * 50;
+      const offset = circ - (Math.min(100, pct) / 100) * circ;
+      document.getElementById('heroProgressCircle').style.strokeDashoffset = offset;
+
+      // Khatam Calculator
+      const daily = Math.max(1, Number(state.user.dailyTarget) || 5);
+      document.getElementById('calcDailyInput').value = daily;
+      const daysLeft = remaining === 0 ? 0 : Math.ceil(remaining / daily);
+      document.getElementById('calcDaysLeft').textContent = daysLeft.toLocaleString('id-ID');
+      if (daysLeft === 0) {
+        document.getElementById('calcKhatamDate').textContent = 'Alhamdulillah, Khatam!';
+      } else {
+        const khatamDate = new Date();
+        khatamDate.setDate(khatamDate.getDate() + daysLeft);
+        document.getElementById('calcKhatamDate').textContent = khatamDate.toLocaleDateString('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+
+      // 12-week Heatmap (84 days)
+      const countByDate = {};
+      state.logs.forEach(l => {
+        countByDate[l.date] = (countByDate[l.date] || 0) + (Number(l.count) || 1);
+      });
+      const heatmap = document.getElementById('heatmapGrid');
+      const cells = [];
+      for (let i = 83; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const count = countByDate[iso] || 0;
+        let cls = 'bg-slate-200 dark:bg-[#1e293b]';
+        if (count >= 1 && count <= 4) cls = 'bg-emerald-900/60 dark:bg-emerald-900';
+        else if (count >= 5 && count <= 14) cls = 'bg-emerald-600/85 dark:bg-emerald-600';
+        else if (count >= 15) cls = 'bg-emerald-400';
+        const label = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        cells.push(`<div title="${label}: ${count} ayat" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[4px] ${cls} transition"></div>`);
+      }
+      heatmap.innerHTML = cells.join('');
+
+      // Recent logs preview
+      const recentEl = document.getElementById('dashRecentLogs');
+      const recent = state.logs.slice(0, 4);
+      if (!recent.length) {
+        recentEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 dark:text-slate-400">Belum ada setoran tercatat. Klik <strong>+ Catat Setoran</strong> untuk memulai.</div>`;
+      } else {
+        recentEl.innerHTML = recent.map(l => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${l.type === 'Ziyadah' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">${escapeHTML(l.type)}</span>
+                <span class="text-sm font-bold truncate">${escapeHTML(l.surahName)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ayat ${Number(l.from)}–${Number(l.to)} (${Number(l.count)} ayat) • ${escapeHTML(l.quality)}</p>
+            </div>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">${escapeHTML(l.date)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* =====================================================================
+       6. DAFTAR 114 SURAH & MODAL
+    ===================================================================== */
+    function populateSelects() {
+      const filterJuz = document.getElementById('filterJuz');
+      filterJuz.innerHTML = `<option value="all">Semua Juz (1–30)</option>` +
+        Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1}</option>`).join('');
+
+      const surahOptions = SURAHS.map(s =>
+        `<option value="${s.number}">${s.number}. ${escapeHTML(s.latin)} (${s.ayahs} ayat)</option>`
+      ).join('');
+
+      const logSurah = document.getElementById('logSurah');
+      logSurah.innerHTML = surahOptions;
+      syncLogBounds();
+
+      const recSurah = document.getElementById('recSurahSelect');
+      if (recSurah) {
+        recSurah.innerHTML = `<option value="">Tanpa label surah</option>` + surahOptions;
+      }
+
+      const editRecSurah = document.getElementById('editRecSurah');
+      if (editRecSurah) {
+        editRecSurah.innerHTML = `<option value="">Tanpa label surah</option>` + surahOptions;
+      }
+
+      const recFilterSurah = document.getElementById('recFilterSurah');
+      if (recFilterSurah) {
+        recFilterSurah.innerHTML = `<option value="all">Semua Surah</option>` +
+          SURAHS.map(s => `<option value="${s.number}">${s.number}. ${escapeHTML(s.latin)}</option>`).join('');
+      }
+    }
+
+    function renderSurahs() {
+      const q = document.getElementById('surahSearch').value.trim().toLowerCase();
+      const juz = document.getElementById('filterJuz').value;
+      const type = document.getElementById('filterType').value;
+      const status = document.getElementById('filterStatus').value;
+
+      const filtered = SURAHS.filter(s => {
+        const mem = getMemorized(s.number);
+        const st = getStatus(mem, s.ayahs);
+        const matchQ = !q || s.latin.toLowerCase().includes(q) || s.arabic.includes(q) || String(s.number) === q;
+        const matchJuz = juz === 'all' || s.juz === Number(juz);
+        const matchType = type === 'all' || s.type === type;
+        const matchStatus = status === 'all' || st === status;
+        return matchQ && matchJuz && matchType && matchStatus;
+      });
+
+      document.getElementById('surahResultCount').textContent = `Menampilkan ${filtered.length} surah`;
+      const grid = document.getElementById('surahGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-500 dark:text-slate-400">Surah tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const mem = getMemorized(s.number);
+        const st = getStatus(mem, s.ayahs);
+        const pct = Math.round((mem / s.ayahs) * 100);
+        const stClass = st === 'Mutqin'
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+          : st === 'Proses'
+            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            : 'bg-slate-200/80 dark:bg-white/5 text-slate-500 dark:text-slate-400';
+
+        return `
+          <div onclick="openSurahModal(${s.number})" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition group">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0 group-hover:bg-emerald-500 group-hover:text-white transition">${s.number}</span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold truncate">${escapeHTML(s.latin)}</h3>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400">Juz ${s.juz}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400">${s.type}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="font-arabic text-2xl text-emerald-600 dark:text-emerald-400 leading-none shrink-0">${s.arabic}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">${mem} / ${s.ayahs} ayat</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stClass}">${st}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSurahModal(num) {
+      const s = SURAHS.find(x => x.number === num);
+      if (!s) return;
+      activeModalSurah = s;
+      const mem = getMemorized(s.number);
+
+      document.getElementById('modalSurahNumber').textContent = `#${s.number}`;
+      document.getElementById('modalSurahLatin').textContent = s.latin;
+      document.getElementById('modalSurahMeta').textContent = `Juz ${s.juz} • ${s.type} • ${s.ayahs} ayat`;
+      document.getElementById('modalSurahArabic').textContent = s.arabic;
+      document.getElementById('modalAyatTotal').textContent = s.ayahs;
+      document.getElementById('modalAyatPreview').textContent = mem;
+
+      const range = document.getElementById('modalAyatRange');
+      const input = document.getElementById('modalAyatInput');
+      range.max = s.ayahs; range.value = mem;
+      input.max = s.ayahs; input.value = mem;
+
+      const modal = document.getElementById('surahModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeSurahModal() {
+      const modal = document.getElementById('surahModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      activeModalSurah = null;
+    }
+
+    /* =====================================================================
+       7. LOG ZIYADAH & MUROJA'AH
+    ===================================================================== */
+    function renderLogs() {
+      document.querySelectorAll('.log-filter-btn').forEach(btn => {
+        const active = btn.dataset.logfilter === activeLogFilter;
+        btn.className = active
+          ? 'log-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white transition'
+          : 'log-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition';
+      });
+
+      const q = document.getElementById('logSearch').value.trim().toLowerCase();
+      const filtered = state.logs.filter(l => {
+        const matchType = activeLogFilter === 'all' || l.type === activeLogFilter;
+        const matchQ = !q || (l.surahName || '').toLowerCase().includes(q) || (l.note || '').toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+
+      const body = document.getElementById('logTableBody');
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-xs text-slate-500 dark:text-slate-400">Belum ada riwayat setoran yang cocok.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-slate-100/60 dark:hover:bg-white/[0.02] transition">
+          <td class="py-3 px-3 whitespace-nowrap font-medium">${escapeHTML(l.date)}</td>
+          <td class="py-3 px-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${l.type === 'Ziyadah' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">${escapeHTML(l.type)}</span></td>
+          <td class="py-3 px-3 font-bold">${escapeHTML(l.surahName)}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${Number(l.from)}–${Number(l.to)} <span class="text-slate-400">(${Number(l.count)})</span></td>
+          <td class="py-3 px-3 font-semibold">${escapeHTML(l.quality)}</td>
+          <td class="py-3 px-3 text-slate-500 dark:text-slate-400 max-w-xs truncate">${escapeHTML(l.note) || '-'}</td>
+          <td class="py-3 px-3 text-right">
+            <button onclick="deleteLog(${Number(l.id)})" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 font-bold text-[11px] transition">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      // If any local audio recording referenced this log ID, clear its link cleanly
+      try {
+        const linked = savedRecordings.filter(r => r.loggedLogId === id);
+        for (const rec of linked) {
+          rec.loggedLogId = null;
+          await saveRecordingDB(rec);
+        }
+      } catch (e) {}
+      renderLogs();
+      renderDashboard();
+      if (!document.getElementById('tab-rekam').classList.contains('hidden')) {
+        renderRecordings();
+      }
+      showToast('Catatan setoran dihapus.');
+    }
+
+    /* =====================================================================
+       8. REKAM SUARA HAFALAN SANTRI (100% OFFLINE • INDEXEDDB • MULTI-TAKE)
+    ===================================================================== */
+    const AUDIO_DB_NAME = 'HafalanKuProAudioDB';
+    const AUDIO_STORE_NAME = 'recordings';
+    const AUDIO_DB_VERSION = 1; // Keep v1 so existing recordings load seamlessly without migration loss
+
+    const EVAL_STATUSES = ['Belum Dinilai', 'Perlu Diulang', 'Lancar', 'Mutqin'];
+    const EVAL_SHORT = {
+      'Belum Dinilai': 'Belum',
+      'Perlu Diulang': 'Ulang',
+      'Lancar': 'Lancar',
+      'Mutqin': 'Mutqin'
+    };
+
+    let audioDBPromise = null;
+    let savedRecordings = [];
+    let recordingViewMode = 'grouped'; // 'grouped' | 'flat'
+    let recordingStatusFilter = 'all'; // 'all' | evalStatus
+    let collapsedGroupKeys = new Set();
+
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordStartMs = 0;
+    let recordTimerInterval = null;
+    let audioCtx = null;
+    let analyserNode = null;
+    let visualizerRAF = null;
+
+    let activeAudioEl = null;
+    let activeAudioUrl = null;
+    let activePlayingId = null;
+    let pendingDeleteRecId = null;
+    let pendingEditRecId = null;
+
+    function openAudioDB() {
+      if (audioDBPromise) return audioDBPromise;
+      audioDBPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('Browser ini tidak mendukung IndexedDB untuk simpanan audio lokal.'));
+          return;
+        }
+        const req = indexedDB.open(AUDIO_DB_NAME, AUDIO_DB_VERSION);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => {
+          audioDBPromise = null;
+          reject(req.error || new Error('Gagal membuka penyimpanan lokal audio.'));
+        };
+      });
+      return audioDBPromise;
+    }
+
+    async function saveRecordingDB(record) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+        tx.objectStore(AUDIO_STORE_NAME).put(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => reject(tx.error || new Error('Gagal menyimpan rekaman ke perangkat.'));
+      });
+    }
+
+    async function getAllRecordingsDB() {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+        const req = tx.objectStore(AUDIO_STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const list = Array.isArray(req.result) ? req.result : [];
+          const normalized = list.map(normalizeRecording);
+          normalized.sort((a, b) => (b.id || 0) - (a.id || 0));
+          assignTakeNumbers(normalized);
+          resolve(normalized);
+        };
+        req.onerror = () => reject(req.error || new Error('Gagal membaca rekaman lokal.'));
+      });
+    }
+
+    async function deleteRecordingDB(id) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+        tx.objectStore(AUDIO_STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Gagal menghapus rekaman.'));
+      });
+    }
+
+    async function clearAllRecordingsDB() {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+        tx.objectStore(AUDIO_STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Gagal mengosongkan rekaman.'));
+      });
+    }
+
+    function parseSurahNumberFromLabel(label) {
+      if (!label) return null;
+      const m = String(label).match(/^(\d+)\./);
+      if (m) {
+        const n = Number(m[1]);
+        if (n >= 1 && n <= 114) return n;
+      }
+      return null;
+    }
+
+    function normalizeRecording(raw) {
+      const rec = { ...raw };
+      let sNum = rec.surahNumber ? Number(rec.surahNumber) : parseSurahNumberFromLabel(rec.surahLabel);
+      const surahObj = sNum ? SURAHS.find(s => s.number === sNum) : null;
+      if (surahObj) {
+        rec.surahNumber = surahObj.number;
+        rec.surahName = surahObj.latin;
+        rec.surahLabel = `${surahObj.number}. ${surahObj.latin}`;
+      } else {
+        rec.surahNumber = null;
+        rec.surahName = '';
+        rec.surahLabel = rec.surahLabel || '';
+      }
+
+      if (rec.surahNumber && rec.fromAyat !== null && rec.fromAyat !== undefined && rec.fromAyat !== '') {
+        const max = surahObj.ayahs;
+        let f = Math.max(1, Math.min(max, Number(rec.fromAyat) || 1));
+        let t = Math.max(1, Math.min(max, Number(rec.toAyat) || f));
+        if (t < f) { const tmp = f; f = t; t = tmp; }
+        rec.fromAyat = f;
+        rec.toAyat = t;
+      } else {
+        rec.fromAyat = null;
+        rec.toAyat = null;
+      }
+
+      rec.santri = String(rec.santri || state.user.name || 'Santri').trim() || 'Santri';
+      rec.recType = rec.recType === "Muroja'ah" ? "Muroja'ah" : 'Ziyadah';
+      rec.evalStatus = EVAL_STATUSES.includes(rec.evalStatus) ? rec.evalStatus : 'Belum Dinilai';
+      rec.note = String(rec.note || '');
+      rec.loggedLogId = rec.loggedLogId ? Number(rec.loggedLogId) : null;
+      // Validate if linked log still exists
+      if (rec.loggedLogId && !state.logs.some(l => l.id === rec.loggedLogId)) {
+        rec.loggedLogId = null;
+      }
+      rec.groupKey = computeRecGroupKey(rec.santri, rec.surahNumber, rec.fromAyat, rec.toAyat);
+      return rec;
+    }
+
+    function computeRecGroupKey(santri, surahNumber, fromAyat, toAyat) {
+      const normSantri = String(santri || 'santri').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!surahNumber) return `${normSantri}__GENERAL`;
+      if (fromAyat && toAyat) return `${normSantri}__S${surahNumber}__${fromAyat}-${toAyat}`;
+      return `${normSantri}__S${surahNumber}__ALL`;
+    }
+
+    function assignTakeNumbers(list) {
+      // Assign chronological take numbers (Take #1 = oldest in group)
+      const byGroup = new Map();
+      const sortedAsc = [...list].sort((a, b) => (a.id || 0) - (b.id || 0));
+      for (const rec of sortedAsc) {
+        rec.groupKey = computeRecGroupKey(rec.santri, rec.surahNumber, rec.fromAyat, rec.toAyat);
+        const count = (byGroup.get(rec.groupKey) || 0) + 1;
+        byGroup.set(rec.groupKey, count);
+        rec.takeNumber = count;
+      }
+      for (const rec of list) {
+        rec.groupTotalTakes = byGroup.get(rec.groupKey) || 1;
+      }
+    }
+
+    function buildRecordingGroups(list) {
+      const map = new Map();
+      for (const rec of list) {
+        if (!map.has(rec.groupKey)) {
+          let rangeTitle = 'Rekaman Umum (Tanpa Label Surah)';
+          if (rec.surahNumber) {
+            rangeTitle = rec.fromAyat && rec.toAyat
+              ? `${rec.surahNumber}. ${rec.surahName} • Ayat ${rec.fromAyat}–${rec.toAyat}`
+              : `${rec.surahNumber}. ${rec.surahName}`;
+          }
+          map.set(rec.groupKey, {
+            key: rec.groupKey,
+            santri: rec.santri,
+            surahNumber: rec.surahNumber,
+            surahName: rec.surahName,
+            fromAyat: rec.fromAyat,
+            toAyat: rec.toAyat,
+            recType: rec.recType,
+            rangeTitle,
+            latestId: rec.id || 0,
+            takes: []
+          });
+        }
+        const g = map.get(rec.groupKey);
+        g.takes.push(rec);
+        if ((rec.id || 0) > g.latestId) {
+          g.latestId = rec.id || 0;
+          g.recType = rec.recType;
+        }
+      }
+      const groups = [...map.values()];
+      groups.forEach(g => {
+        g.takes.sort((a, b) => (a.id || 0) - (b.id || 0)); // oldest -> newest inside progression
+      });
+      groups.sort((a, b) => b.latestId - a.latestId); // newest active group first
+      return groups;
+    }
+
+    function getEvalBadgeClasses(status) {
+      if (status === 'Mutqin') return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+      if (status === 'Lancar') return 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30';
+      if (status === 'Perlu Diulang') return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
+      return 'bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-400 border-slate-300/70 dark:border-white/10';
+    }
+
+    function mapEvalToLogQuality(evalStatus) {
+      if (evalStatus === 'Mutqin') return 'Mumtaz';
+      if (evalStatus === 'Lancar') return 'Jayyid Jiddan';
+      if (evalStatus === 'Perlu Diulang') return 'Perlu Ulang';
+      return 'Jayyid';
+    }
+
+    function pickSupportedAudioMime() {
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      const candidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4',
+        'audio/aac'
+      ];
+      for (const m of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function getExtensionFromMime(mime) {
+      const m = String(mime || '').toLowerCase();
+      if (m.includes('ogg')) return 'ogg';
+      if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+      if (m.includes('aac')) return 'aac';
+      if (m.includes('wav')) return 'wav';
+      if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+      return 'webm';
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      const b = Math.max(0, Number(bytes) || 0);
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function showRecError(msg) {
+      const box = document.getElementById('recErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function syncRecSurahFields(preserveRange = false) {
+      const sVal = document.getElementById('recSurahSelect').value;
+      const rangeWrap = document.getElementById('recAyatRangeWrap');
+      const evalWrap = document.getElementById('recEvalColWrap');
+      const noteWrap = document.getElementById('recNoteColWrap');
+      const fromEl = document.getElementById('recFromAyat');
+      const toEl = document.getElementById('recToAyat');
+
+      if (!sVal) {
+        rangeWrap.classList.add('hidden');
+        rangeWrap.classList.remove('grid');
+        evalWrap.className = 'sm:col-span-4';
+        noteWrap.className = 'sm:col-span-8';
+        updateNextTakeHint();
+        return;
+      }
+
+      const s = SURAHS.find(x => x.number === Number(sVal));
+      if (!s) return;
+
+      rangeWrap.classList.remove('hidden');
+      rangeWrap.classList.add('grid');
+      evalWrap.className = 'sm:col-span-3';
+      noteWrap.className = 'sm:col-span-5';
+      fromEl.max = s.ayahs;
+      toEl.max = s.ayahs;
+
+      if (!preserveRange) {
+        const mem = getMemorized(s.number);
+        const start = mem < s.ayahs ? mem + 1 : 1;
+        const end = Math.min(s.ayahs, start + Math.min(4, Math.max(1, (Number(state.user.dailyTarget) || 5) - 1)));
+        fromEl.value = start;
+        toEl.value = end;
+      } else {
+        const f = Math.max(1, Math.min(s.ayahs, Number(fromEl.value) || 1));
+        const t = Math.max(f, Math.min(s.ayahs, Number(toEl.value) || f));
+        fromEl.value = f;
+        toEl.value = t;
+      }
+      updateNextTakeHint();
+    }
+
+    function updateNextTakeHint() {
+      const hintBox = document.getElementById('recNextTakeHint');
+      const textEl = document.getElementById('recNextTakeText');
+      const histEl = document.getElementById('recNextTakeHistory');
+      if (!hintBox || !textEl || !histEl) return;
+
+      const santri = document.getElementById('recSantriInput').value.trim() || state.user.name || 'Santri';
+      const sVal = document.getElementById('recSurahSelect').value;
+      const surahNumber = sVal ? Number(sVal) : null;
+      let fromAyat = null, toAyat = null;
+      if (surahNumber) {
+        const s = SURAHS.find(x => x.number === surahNumber);
+        if (s) {
+          fromAyat = Math.max(1, Math.min(s.ayahs, Number(document.getElementById('recFromAyat').value) || 1));
+          toAyat = Math.max(fromAyat, Math.min(s.ayahs, Number(document.getElementById('recToAyat').value) || fromAyat));
+        }
+      }
+
+      const key = computeRecGroupKey(santri, surahNumber, fromAyat, toAyat);
+      const matches = savedRecordings
+        .filter(r => r.groupKey === key)
+        .sort((a, b) => (a.id || 0) - (b.id || 0));
+
+      if (!matches.length) {
+        hintBox.classList.add('hidden');
+        return;
+      }
+      const nextTake = matches.length + 1;
+      const sObj = surahNumber ? SURAHS.find(x => x.number === surahNumber) : null;
+      const label = sObj ? `${sObj.latin} ayat ${fromAyat}–${toAyat}` : 'rekaman umum';
+      textEl.textContent = `Percobaan berikutnya untuk ${santri} (${label}): Take #${nextTake}`;
+      const trail = matches.slice(-4).map(m => `T${m.takeNumber}: ${EVAL_SHORT[m.evalStatus] || 'Belum'}`).join(' → ');
+      histEl.textContent = trail;
+      hintBox.classList.remove('hidden');
+    }
+
+    function updateSantriDatalist() {
+      const dl = document.getElementById('recSantriList');
+      if (!dl) return;
+      const names = new Set();
+      if (state.user.name) names.add(state.user.name);
+      savedRecordings.forEach(r => { if (r.santri) names.add(r.santri); });
+      dl.innerHTML = [...names].map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
+    }
+
+    function updateSidebarRecCountBadge() {
+      const badge = document.getElementById('navRecCountBadge');
+      if (!badge) return;
+      if (savedRecordings.length > 0 && !isRecording) {
+        badge.textContent = savedRecordings.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function resetVisualizerBars() {
+      const bars = document.querySelectorAll('#recVisualizer .rec-bar');
+      bars.forEach(bar => {
+        bar.style.height = '8px';
+        bar.className = 'rec-bar bg-emerald-500/35';
+      });
+    }
+
+    function startVisualizer(stream) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const source = audioCtx.createMediaStreamSource(stream);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 64;
+        source.connect(analyserNode);
+        const data = new Uint8Array(analyserNode.frequencyBinCount);
+        const bars = document.querySelectorAll('#recVisualizer .rec-bar');
+
+        const draw = () => {
+          if (!isRecording || !analyserNode) return;
+          analyserNode.getByteFrequencyData(data);
+          bars.forEach((bar, idx) => {
+            const val = data[idx % data.length] || 0;
+            const h = Math.max(6, Math.min(36, 6 + Math.round((val / 255) * 30)));
+            bar.style.height = `${h}px`;
+            bar.className = 'rec-bar bg-rose-500';
+          });
+          visualizerRAF = requestAnimationFrame(draw);
+        };
+        draw();
+      } catch (e) {
+        // Visualizer opsional; perekaman tetap berjalan normal
+      }
+    }
+
+    function stopVisualizer() {
+      if (visualizerRAF) {
+        cancelAnimationFrame(visualizerRAF);
+        visualizerRAF = null;
+      }
+      analyserNode = null;
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      resetVisualizerBars();
+    }
+
+    function setRecordingUI(active) {
+      const btn = document.getElementById('recRecordBtn');
+      const btnText = document.getElementById('recRecordBtnText');
+      const icon = document.getElementById('recRecordIcon');
+      const dot = document.getElementById('recStatusDot');
+      const label = document.getElementById('recStatusLabel');
+      const navDot = document.getElementById('navRecDot');
+      const mobDot = document.getElementById('mobRecDot');
+
+      if (active) {
+        btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-extrabold text-sm shadow-lg shadow-rose-500/30 flex items-center justify-center gap-2.5 transition';
+        btnText.textContent = 'Stop Rekam';
+        icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 rec-pulse';
+        label.textContent = 'Sedang Merekam...';
+        label.className = 'text-rose-500';
+        if (navDot) navDot.classList.remove('hidden');
+        if (mobDot) mobDot.classList.remove('hidden');
+      } else {
+        btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition';
+        btnText.textContent = 'Rekam Suara';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        label.textContent = savedRecordings.length ? 'Siap Merekam / Putar Ulang' : 'Siap Merekam';
+        label.className = 'text-slate-600 dark:text-slate-300';
+        if (navDot) navDot.classList.add('hidden');
+        if (mobDot) mobDot.classList.add('hidden');
+      }
+      updateSidebarRecCountBadge();
+    }
+
+    function stopActivePlayback(resetUI = true) {
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.src = '';
+        } catch (e) {}
+        activeAudioEl = null;
+      }
+      if (activeAudioUrl) {
+        try { URL.revokeObjectURL(activeAudioUrl); } catch (e) {}
+        activeAudioUrl = null;
+      }
+      activePlayingId = null;
+      if (resetUI) {
+        updateReplayButtonsUI();
+      }
+    }
+
+    function updateReplayButtonsUI() {
+      const latest = savedRecordings[0] || null;
+      const replayBtn = document.getElementById('recReplayBtn');
+      const replayText = document.getElementById('recReplayBtnText');
+      const replayIcon = document.getElementById('recReplayIcon');
+      const playerBar = document.getElementById('recLatestPlayerBar');
+      const latestTakeChip = document.getElementById('recLatestTakeChip');
+      const latestTitle = document.getElementById('recLatestTitle');
+      const latestTime = document.getElementById('recLatestTime');
+      const latestSeek = document.getElementById('recLatestSeek');
+
+      if (!latest) {
+        replayBtn.disabled = true;
+        replayText.textContent = 'Putar Ulang';
+        replayIcon.innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
+        playerBar.classList.add('hidden');
+      } else {
+        replayBtn.disabled = isRecording;
+        const playingLatest = activePlayingId === latest.id && activeAudioEl && !activeAudioEl.paused;
+        replayText.textContent = playingLatest ? 'Jeda' : 'Putar Ulang';
+        replayIcon.innerHTML = playingLatest
+          ? '<path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>'
+          : '<path d="M8 5.14v14l11-7-11-7z"/>';
+
+        playerBar.classList.remove('hidden');
+        latestTakeChip.textContent = `Take #${latest.takeNumber || 1}`;
+        const labelParts = [latest.santri || 'Rekaman Hafalan'];
+        if (latest.surahNumber) {
+          labelParts.push(latest.fromAyat ? `${latest.surahName} (${latest.fromAyat}–${latest.toAyat})` : latest.surahName);
+        }
+        latestTitle.textContent = labelParts.join(' • ');
+        const cur = playingLatest ? activeAudioEl.currentTime : 0;
+        const dur = latest.durationSec || 0;
+        latestTime.textContent = `${formatDuration(cur)} / ${formatDuration(dur)}`;
+        if (!playingLatest) latestSeek.value = 0;
+
+        // Highlight active quick-eval button
+        document.querySelectorAll('.rec-qeval-btn').forEach(btn => {
+          const st = btn.dataset.qeval;
+          const active = latest.evalStatus === st;
+          if (active) {
+            btn.className = `rec-qeval-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+              st === 'Mutqin' ? 'bg-emerald-500 text-white border-emerald-500'
+              : st === 'Lancar' ? 'bg-sky-500 text-white border-sky-500'
+              : 'bg-rose-500 text-white border-rose-500'
+            }`;
+          } else {
+            btn.className = `rec-qeval-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition bg-white/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-emerald-500/40`;
+          }
+        });
+      }
+
+      document.querySelectorAll('.rec-item-play-btn').forEach(btn => {
+        const id = Number(btn.dataset.recid);
+        const playing = activePlayingId === id && activeAudioEl && !activeAudioEl.paused;
+        btn.innerHTML = playing
+          ? '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg><span>Jeda</span>'
+          : '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg><span>Putar</span>';
+        btn.className = playing
+          ? 'rec-item-play-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 text-white transition shrink-0'
+          : 'rec-item-play-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition shrink-0';
+      });
+    }
+
+    function playRecordingById(id) {
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+
+      if (activePlayingId === id && activeAudioEl) {
+        if (!activeAudioEl.paused) {
+          activeAudioEl.pause();
+          updateReplayButtonsUI();
+          return;
+        } else {
+          activeAudioEl.play().then(() => updateReplayButtonsUI()).catch(() => {
+            showToast('Gagal memutar ulang rekaman.');
+          });
+          return;
+        }
+      }
+
+      stopActivePlayback(false);
+
+      let blob = null;
+      if (rec.audioData) {
+        blob = new Blob([rec.audioData], { type: rec.mimeType || 'audio/webm' });
+      } else if (rec.blob instanceof Blob) {
+        blob = rec.blob;
+      }
+      if (!blob) {
+        showToast('Data audio tidak ditemukan.');
+        return;
+      }
+
+      activeAudioUrl = URL.createObjectURL(blob);
+      activeAudioEl = new Audio(activeAudioUrl);
+      activePlayingId = id;
+
+      const latest = savedRecordings[0];
+      const latestSeek = document.getElementById('recLatestSeek');
+      const latestTime = document.getElementById('recLatestTime');
+      const itemSeek = document.getElementById(`recSeek-${id}`);
+      const itemCur = document.getElementById(`recCur-${id}`);
+
+      activeAudioEl.ontimeupdate = () => {
+        if (!activeAudioEl) return;
+        const rawDur = activeAudioEl.duration;
+        const total = (Number.isFinite(rawDur) && rawDur > 0) ? rawDur : (rec.durationSec || 1);
+        const cur = activeAudioEl.currentTime || 0;
+        const pct = Math.min(100, Math.max(0, (cur / total) * 100));
+
+        if (latest && latest.id === id && latestSeek && latestTime) {
+          latestSeek.value = pct;
+          latestTime.textContent = `${formatDuration(cur)} / ${formatDuration(total)}`;
+        }
+        if (itemSeek) itemSeek.value = pct;
+        if (itemCur) itemCur.textContent = formatDuration(cur);
+      };
+
+      activeAudioEl.onended = () => {
+        if (itemSeek) itemSeek.value = 0;
+        if (itemCur) itemCur.textContent = '00:00';
+        if (latest && latest.id === id && latestSeek && latestTime) {
+          latestSeek.value = 0;
+          latestTime.textContent = `00:00 / ${formatDuration(rec.durationSec || 0)}`;
+        }
+        stopActivePlayback(true);
+      };
+
+      activeAudioEl.onerror = () => {
+        showToast('Format audio tidak didukung browser ini.');
+        stopActivePlayback(true);
+      };
+
+      activeAudioEl.play()
+        .then(() => updateReplayButtonsUI())
+        .catch(() => {
+          showToast('Browser menahan pemutaran otomatis. Ketuk Putar Ulang lagi.');
+          stopActivePlayback(true);
+        });
+    }
+
+    function seekRecordingItem(id, percentVal) {
+      if (activePlayingId !== id || !activeAudioEl) return;
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      const rawDur = activeAudioEl.duration;
+      const total = (Number.isFinite(rawDur) && rawDur > 0) ? rawDur : (rec.durationSec || 1);
+      try {
+        activeAudioEl.currentTime = (Number(percentVal) / 100) * total;
+      } catch (err) {}
+    }
+
+    function downloadRecordingById(id) {
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      let blob = null;
+      if (rec.audioData) blob = new Blob([rec.audioData], { type: rec.mimeType || 'audio/webm' });
+      else if (rec.blob instanceof Blob) blob = rec.blob;
+      if (!blob) {
+        showToast('Data audio tidak ditemukan.');
+        return;
+      }
+      const ext = getExtensionFromMime(rec.mimeType);
+      const cleanSantri = (rec.santri || 'Santri').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const cleanSurah = rec.surahName ? `_${rec.surahName.replace(/[^a-zA-Z0-9_-]+/g, '_')}` : '';
+      const cleanRange = rec.fromAyat && rec.toAyat ? `_${rec.fromAyat}-${rec.toAyat}` : '';
+      const takeTag = `_Take${rec.takeNumber || 1}`;
+      const dt = new Date(rec.createdAt || rec.id);
+      const dateStr = isNaN(dt.getTime()) ? getTodayISO() : new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Hafalan_${cleanSantri}${cleanSurah}${cleanRange}${takeTag}_${dateStr}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('File audio mulai diunduh.');
+    }
+
+    async function updateRecEvalStatus(id, newStatus) {
+      if (!EVAL_STATUSES.includes(newStatus)) return;
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      rec.evalStatus = newStatus;
+      try {
+        await saveRecordingDB(rec);
+        await renderRecordings();
+        showToast(`Status Take #${rec.takeNumber || 1} diubah ke "${newStatus}".`);
+      } catch (e) {
+        showToast('Gagal menyimpan perubahan status.');
+      }
+    }
+
+    function sendRecordingToLog(id) {
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      if (!rec.surahNumber) {
+        openEditRecModal(id);
+        showToast('Lengkapi Surah & rentang ayat dulu sebelum mencatat ke Log Setoran.');
+        return;
+      }
+      if (rec.loggedLogId && state.logs.some(l => l.id === rec.loggedLogId)) {
+        showToast('Rekaman ini sudah tercatat di Log Setoran.');
+        return;
+      }
+      const s = SURAHS.find(x => x.number === rec.surahNumber);
+      if (!s) return;
+      const from = rec.fromAyat || 1;
+      const to = rec.toAyat || s.ayahs;
+      const dt = new Date(rec.createdAt || rec.id);
+      const logDate = isNaN(dt.getTime()) ? getTodayISO() : new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+
+      const logId = Date.now();
+      const autoNote = [
+        rec.santri ? `[${rec.santri}]` : '',
+        `Take #${rec.takeNumber || 1}`,
+        rec.note ? rec.note : ''
+      ].filter(Boolean).join(' • ');
+
+      const entry = {
+        id: logId,
+        date: logDate,
+        type: rec.recType || 'Ziyadah',
+        surahNumber: s.number,
+        surahName: s.latin,
+        from,
+        to,
+        count: to - from + 1,
+        quality: mapEvalToLogQuality(rec.evalStatus),
+        note: autoNote
+      };
+
+      state.logs.unshift(entry);
+      if (entry.type === 'Ziyadah') {
+        state.progress[s.number] = Math.max(getMemorized(s.number), to);
+      }
+      saveState();
+
+      rec.loggedLogId = logId;
+      saveRecordingDB(rec).then(() => {
+        renderLogs();
+        renderSurahs();
+        renderDashboard();
+        renderRecordings();
+        showToast(`Take #${rec.takeNumber || 1} (${s.latin} ${from}–${to}) tercatat ke Log Setoran!`);
+      }).catch(() => {
+        showToast('Log tersimpan, tetapi gagal menandai rekaman lokal.');
+      });
+    }
+
+    function prefillRecorderForGroup(sampleId) {
+      const rec = savedRecordings.find(r => r.id === sampleId);
+      if (!rec) return;
+      document.getElementById('recSantriInput').value = rec.santri || '';
+      document.getElementById('recSurahSelect').value = rec.surahNumber ? String(rec.surahNumber) : '';
+      document.getElementById('recTypeSelect').value = rec.recType || 'Ziyadah';
+      syncRecSurahFields(true);
+      if (rec.surahNumber && rec.fromAyat && rec.toAyat) {
+        document.getElementById('recFromAyat').value = rec.fromAyat;
+        document.getElementById('recToAyat').value = rec.toAyat;
+      }
+      document.getElementById('recEvalSelect').value = 'Belum Dinilai';
+      document.getElementById('recNoteInput').value = '';
+      updateNextTakeHint();
+      document.getElementById('recMainCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Siap merekam Take berikutnya untuk ${rec.surahName ? rec.surahName : rec.santri}!`);
+    }
+
+    function toggleRecGroupCollapse(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      if (collapsedGroupKeys.has(key)) collapsedGroupKeys.delete(key);
+      else collapsedGroupKeys.add(key);
+      renderRecordingsListOnly();
+    }
+
+    async function startRecording() {
+      showRecError('');
+      stopActivePlayback(true);
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showRecError('Browser atau mode pembukaan file ini belum mendukung perekaman mikrofon. Di HP Android, buka lewat Chrome melalui alamat HTTPS (GitHub Pages / Cloudflare Pages) atau localhost — rekaman tetap 100% tersimpan lokal di perangkat tanpa diunggah ke server.');
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        const name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          showRecError('Izin mikrofon ditolak. Silakan izinkan akses mikrofon di pengaturan browser, lalu tekan Rekam Suara kembali.');
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          showRecError('Mikrofon tidak ditemukan pada perangkat ini.');
+        } else {
+          showRecError(`Tidak dapat mengakses mikrofon (${name || 'Security/Context'}). Pastikan halaman dibuka lewat HTTPS atau localhost agar browser mengizinkan mikrofon.`);
+        }
+        return;
+      }
+
+      const mimeType = pickSupportedAudioMime();
+      const options = { audioBitsPerSecond: 32000 };
+      if (mimeType) options.mimeType = mimeType;
+
+      try {
+        mediaRecorder = new MediaRecorder(mediaStream, options);
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(mediaStream);
+      }
+
+      recordedChunks = [];
+      recordStartMs = Date.now();
+      isRecording = true;
+      setRecordingUI(true);
+      document.getElementById('recReplayBtn').disabled = true;
+      document.getElementById('recTimer').textContent = '00:00';
+      startVisualizer(mediaStream);
+
+      clearInterval(recordTimerInterval);
+      recordTimerInterval = setInterval(() => {
+        const elapsedSec = Math.floor((Date.now() - recordStartMs) / 1000);
+        document.getElementById('recTimer').textContent = formatDuration(elapsedSec);
+      }, 250);
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        clearInterval(recordTimerInterval);
+        const durationSec = Math.max(1, Math.round((Date.now() - recordStartMs) / 1000));
+        isRecording = false;
+        stopVisualizer();
+
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+
+        const finalMime = (mediaRecorder && mediaRecorder.mimeType) || mimeType || 'audio/webm';
+        mediaRecorder = null;
+
+        if (!recordedChunks.length) {
+          setRecordingUI(false);
+          updateReplayButtonsUI();
+          showToast('Rekaman kosong, silakan coba lagi.');
+          return;
+        }
+
+        try {
+          const blob = new Blob(recordedChunks, { type: finalMime });
+          const buffer = await blob.arrayBuffer();
+          const santri = document.getElementById('recSantriInput').value.trim() || state.user.name || 'Santri';
+          const surahNumVal = document.getElementById('recSurahSelect').value;
+          const surahObj = surahNumVal ? SURAHS.find(x => x.number === Number(surahNumVal)) : null;
+          let fromAyat = null, toAyat = null;
+          if (surahObj) {
+            fromAyat = Math.max(1, Math.min(surahObj.ayahs, Number(document.getElementById('recFromAyat').value) || 1));
+            toAyat = Math.max(fromAyat, Math.min(surahObj.ayahs, Number(document.getElementById('recToAyat').value) || fromAyat));
+          }
+          const recType = document.getElementById('recTypeSelect').value === "Muroja'ah" ? "Muroja'ah" : 'Ziyadah';
+          const evalStatus = document.getElementById('recEvalSelect').value || 'Belum Dinilai';
+          const note = document.getElementById('recNoteInput').value.trim();
+
+          const record = {
+            id: Date.now(),
+            santri,
+            surahNumber: surahObj ? surahObj.number : null,
+            surahName: surahObj ? surahObj.latin : '',
+            surahLabel: surahObj ? `${surahObj.number}. ${surahObj.latin}` : '',
+            fromAyat,
+            toAyat,
+            recType,
+            evalStatus: EVAL_STATUSES.includes(evalStatus) ? evalStatus : 'Belum Dinilai',
+            note,
+            loggedLogId: null,
+            createdAt: new Date().toISOString(),
+            durationSec,
+            mimeType: finalMime,
+            sizeBytes: buffer.byteLength,
+            audioData: buffer
+          };
+          await saveRecordingDB(record);
+          await renderRecordings();
+          setRecordingUI(false);
+          document.getElementById('recTimer').textContent = formatDuration(durationSec);
+          const savedRec = savedRecordings.find(r => r.id === record.id);
+          const takeMsg = savedRec ? ` (Take #${savedRec.takeNumber})` : '';
+          showToast(`Rekaman tersimpan lokal${takeMsg}!`);
+        } catch (err) {
+          setRecordingUI(false);
+          updateReplayButtonsUI();
+          showRecError('Gagal menyimpan rekaman ke IndexedDB. Pastikan ruang penyimpanan perangkat mencukupi.');
+        }
+        recordedChunks = [];
+      };
+
+      mediaRecorder.onerror = () => {
+        stopRecording();
+        showRecError('Terjadi kendala saat merekam audio.');
+      };
+
+      try {
+        mediaRecorder.start(250);
+      } catch (e) {
+        stopRecording();
+        showRecError('Gagal memulai perekam suara di browser ini.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch (e) {}
+      } else {
+        clearInterval(recordTimerInterval);
+        isRecording = false;
+        stopVisualizer();
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        setRecordingUI(false);
+        updateReplayButtonsUI();
+      }
+    }
+
+    function openDeleteRecModal(id) {
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      pendingDeleteRecId = id;
+      const desc = document.getElementById('deleteRecDesc');
+      const parts = [rec.santri || 'Rekaman'];
+      if (rec.surahName) parts.push(rec.fromAyat ? `${rec.surahName} (${rec.fromAyat}–${rec.toAyat})` : rec.surahName);
+      parts.push(`Take #${rec.takeNumber || 1}`);
+      desc.textContent = `Hapus rekaman "${parts.join(' • ')}" (${formatDuration(rec.durationSec)}) dari penyimpanan lokal perangkat?`;
+      const m = document.getElementById('deleteRecModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeDeleteRecModal() {
+      pendingDeleteRecId = null;
+      const m = document.getElementById('deleteRecModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function syncEditRecSurahBounds(preserve = false) {
+      const sVal = document.getElementById('editRecSurah').value;
+      const wrap = document.getElementById('editRecRangeWrap');
+      const fEl = document.getElementById('editRecFrom');
+      const tEl = document.getElementById('editRecTo');
+      if (!sVal) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('grid');
+        return;
+      }
+      const s = SURAHS.find(x => x.number === Number(sVal));
+      if (!s) return;
+      wrap.classList.remove('hidden');
+      wrap.classList.add('grid');
+      fEl.max = s.ayahs;
+      tEl.max = s.ayahs;
+      if (!preserve) {
+        fEl.value = 1;
+        tEl.value = Math.min(s.ayahs, 5);
+      }
+    }
+
+    function openEditRecModal(id) {
+      const rec = savedRecordings.find(r => r.id === id);
+      if (!rec) return;
+      pendingEditRecId = id;
+      const dt = new Date(rec.createdAt || rec.id);
+      const dtStr = isNaN(dt.getTime()) ? '-' : dt.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      document.getElementById('editRecSubMeta').textContent = `Take #${rec.takeNumber || 1} • ${dtStr} • ${formatDuration(rec.durationSec)} • ${formatBytes(rec.sizeBytes)}`;
+      document.getElementById('editRecSantri').value = rec.santri || '';
+      document.getElementById('editRecSurah').value = rec.surahNumber ? String(rec.surahNumber) : '';
+      document.getElementById('editRecType').value = rec.recType || 'Ziyadah';
+      document.getElementById('editRecStatus').value = rec.evalStatus || 'Belum Dinilai';
+      document.getElementById('editRecNote').value = rec.note || '';
+      syncEditRecSurahBounds(true);
+      if (rec.surahNumber) {
+        document.getElementById('editRecFrom').value = rec.fromAyat || 1;
+        document.getElementById('editRecTo').value = rec.toAyat || rec.fromAyat || 1;
+      }
+      const m = document.getElementById('editRecModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeEditRecModal() {
+      pendingEditRecId = null;
+      const m = document.getElementById('editRecModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderSingleTakeCard(r, showGroupMeta) {
+      const dt = new Date(r.createdAt || r.id);
+      const dateText = isNaN(dt.getTime())
+        ? '-'
+        : dt.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const evalCls = getEvalBadgeClasses(r.evalStatus);
+      const isLogged = Boolean(r.loggedLogId && state.logs.some(l => l.id === r.loggedLogId));
+      const surahTag = showGroupMeta && r.surahName
+        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 truncate max-w-[180px]">${escapeHTML(r.surahNumber + '. ' + r.surahName)}${r.fromAyat ? ` (${r.fromAyat}–${r.toAyat})` : ''}</span>`
+        : '';
+      const typeTag = `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${r.recType === 'Ziyadah' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}">${escapeHTML(r.recType)}</span>`;
+
+      return `
+        <div class="rounded-xl bg-slate-100/75 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-900 text-white dark:bg-white/10 dark:text-slate-100">Take #${r.takeNumber || 1}</span>
+                ${showGroupMeta ? `<span class="text-xs font-bold truncate">${escapeHTML(r.santri)}</span>` : ''}
+                ${typeTag}
+                ${surahTag}
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${evalCls}">${escapeHTML(r.evalStatus)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${dateText} • <span class="font-mono"><span id="recCur-${r.id}">00:00</span> / ${formatDuration(r.durationSec)}</span> • ${formatBytes(r.sizeBytes)}</p>
+              ${r.note ? `<p class="text-[11px] text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-[#0b1120]/50 border border-slate-200/60 dark:border-white/5 rounded-lg px-2.5 py-1.5 leading-snug">${escapeHTML(r.note)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+              <button type="button" onclick="playRecordingById(${r.id})" data-recid="${r.id}" class="rec-item-play-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <span>Putar</span>
+              </button>
+              <button type="button" onclick="openEditRecModal(${r.id})" title="Edit metadata & catatan" aria-label="Edit rekaman" class="p-1.5 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-300/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+              </button>
+              <button type="button" onclick="downloadRecordingById(${r.id})" title="Unduh file audio" aria-label="Unduh rekaman" class="p-1.5 rounded-xl bg-slate-200/80 dark:bg-white/5 hover:bg-slate-300/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              </button>
+              <button type="button" onclick="openDeleteRecModal(${r.id})" title="Hapus rekaman" aria-label="Hapus rekaman" class="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Seekable Audio Bar -->
+          <input id="recSeek-${r.id}" type="range" min="0" max="100" value="0" oninput="seekRecordingItem(${r.id}, this.value)" class="rec-range rec-item-seek w-full" aria-label="Posisi audio Take ${r.takeNumber || 1}" />
+
+          <!-- Bottom Actions: Inline Evaluation + Log Setoran Integration -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Evaluasi:</span>
+              <select onchange="updateRecEvalStatus(${r.id}, this.value)" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                ${EVAL_STATUSES.map(st => `<option value="${st}" ${r.evalStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            ${isLogged
+              ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">✓ Tercatat di Log</span>`
+              : `<button type="button" onclick="sendRecordingToLog(${r.id})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/25 transition">+ Catat ke Log Setoran</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredRecordings() {
+      const q = (document.getElementById('recSearchInput').value || '').trim().toLowerCase();
+      const sFilter = document.getElementById('recFilterSurah').value;
+      return savedRecordings.filter(r => {
+        const matchStatus = recordingStatusFilter === 'all' || r.evalStatus === recordingStatusFilter;
+        const matchSurah = sFilter === 'all' || String(r.surahNumber || '') === sFilter;
+        const matchQ = !q
+          || (r.santri || '').toLowerCase().includes(q)
+          || (r.surahName || '').toLowerCase().includes(q)
+          || (r.surahLabel || '').toLowerCase().includes(q)
+          || (r.note || '').toLowerCase().includes(q);
+        return matchStatus && matchSurah && matchQ;
+      });
+    }
+
+    function renderRecordingsListOnly() {
+      const listEl = document.getElementById('recListContainer');
+      const countEl = document.getElementById('recListCount');
+
+      // Update view toggle button styles
+      document.querySelectorAll('.rec-view-btn').forEach(btn => {
+        const active = btn.dataset.recview === recordingViewMode;
+        btn.className = active
+          ? 'rec-view-btn px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white shadow-sm transition'
+          : 'rec-view-btn px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/5 transition';
+      });
+
+      // Update status counts across all saved recordings
+      const cntMutqin = savedRecordings.filter(r => r.evalStatus === 'Mutqin').length;
+      const cntLancar = savedRecordings.filter(r => r.evalStatus === 'Lancar').length;
+      const cntUlang = savedRecordings.filter(r => r.evalStatus === 'Perlu Diulang').length;
+      const cntBelum = savedRecordings.filter(r => r.evalStatus === 'Belum Dinilai').length;
+      document.getElementById('cntRecAll').textContent = savedRecordings.length;
+      document.getElementById('cntRecMutqin').textContent = cntMutqin;
+      document.getElementById('cntRecLancar').textContent = cntLancar;
+      document.getElementById('cntRecUlang').textContent = cntUlang;
+      document.getElementById('cntRecBelum').textContent = cntBelum;
+
+      document.querySelectorAll('.rec-status-pill').forEach(btn => {
+        const st = btn.dataset.recstatus;
+        const active = recordingStatusFilter === st;
+        if (active) {
+          btn.className = `rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+            st === 'Mutqin' ? 'bg-emerald-500 text-white border-emerald-500'
+            : st === 'Lancar' ? 'bg-sky-500 text-white border-sky-500'
+            : st === 'Perlu Diulang' ? 'bg-rose-500 text-white border-rose-500'
+            : 'bg-slate-800 text-white border-slate-800 dark:bg-emerald-500 dark:border-emerald-500'
+          }`;
+        } else {
+          btn.className = 'rec-status-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-emerald-500/40';
+        }
+      });
+
+      const filtered = getFilteredRecordings();
+      if (!savedRecordings.length) {
+        countEl.textContent = '0 rekaman';
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 dark:text-slate-400">Belum ada rekaman suara tersimpan. Pilih surah & rentang ayat (opsional), lalu tekan <strong>Rekam Suara</strong>.</div>`;
+        updateReplayButtonsUI();
+        return;
+      }
+
+      if (!filtered.length) {
+        countEl.textContent = `Menampilkan 0 dari ${savedRecordings.length} rekaman`;
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 dark:text-slate-400">Tidak ada rekaman yang cocok dengan filter atau kata kunci.</div>`;
+        updateReplayButtonsUI();
+        return;
+      }
+
+      if (recordingViewMode === 'flat') {
+        countEl.textContent = `Menampilkan ${filtered.length} dari ${savedRecordings.length} rekaman`;
+        listEl.innerHTML = filtered.map(r => renderSingleTakeCard(r, true)).join('');
+      } else {
+        const groups = buildRecordingGroups(filtered);
+        countEl.textContent = `${groups.length} rentang ayat • ${filtered.length} rekaman ditampilkan`;
+        listEl.innerHTML = groups.map(g => {
+          const latest = g.takes[g.takes.length - 1];
+          const encodedKey = encodeURIComponent(g.key).replace(/'/g, '%27');
+          const collapsed = collapsedGroupKeys.has(g.key);
+          const progression = g.takes.length >= 2
+            ? g.takes.map(t => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${getEvalBadgeClasses(t.evalStatus)}">T${t.takeNumber}: ${EVAL_SHORT[t.evalStatus] || 'Belum'}</span>`).join('<span class="text-slate-400 text-[10px]">→</span>')
+            : '';
+          const takesDesc = [...g.takes].reverse();
+
+          return `
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0b1120]/45 overflow-hidden">
+              <div class="p-3.5 sm:p-4 bg-slate-100/80 dark:bg-white/[0.03] border-b border-slate-200/70 dark:border-white/5 flex flex-col gap-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-sm font-extrabold truncate">${escapeHTML(g.rangeTitle)}</h3>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200">${g.takes.length} Take</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getEvalBadgeClasses(latest.evalStatus)}">Terakhir: ${escapeHTML(latest.evalStatus)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Santri: <strong class="text-slate-700 dark:text-slate-200">${escapeHTML(g.santri)}</strong></p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="prefillRecorderForGroup(${latest.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[11px] font-bold transition">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                      Take Baru
+                    </button>
+                    <button type="button" onclick="toggleRecGroupCollapse('${encodedKey}')" class="p-1.5 rounded-xl bg-slate-200/70 dark:bg-white/5 hover:bg-slate-300/70 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition" title="${collapsed ? 'Tampilkan Take' : 'Sembunyikan Take'}">
+                      <svg class="w-4 h-4 transition-transform ${collapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                    </button>
+                  </div>
+                </div>
+                ${progression ? `<div class="flex items-center gap-1.5 flex-wrap pt-1"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Perkembangan:</span>${progression}</div>` : ''}
+              </div>
+              ${collapsed ? '' : `<div class="p-3 space-y-2.5">${takesDesc.map(r => renderSingleTakeCard(r, false)).join('')}</div>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateReplayButtonsUI();
+    }
+
+    async function loadRecordingsSilent() {
+      try {
+        savedRecordings = await getAllRecordingsDB();
+        updateSantriDatalist();
+        updateSidebarRecCountBadge();
+        const badgeEl = document.getElementById('recStorageBadge');
+        if (badgeEl) {
+          const totalBytes = savedRecordings.reduce((acc, r) => acc + (Number(r.sizeBytes) || 0), 0);
+          badgeEl.textContent = `${savedRecordings.length} rekaman • ${formatBytes(totalBytes)}`;
+        }
+      } catch (e) {
+        savedRecordings = [];
+      }
+    }
+
+    async function renderRecordings() {
+      const badgeEl = document.getElementById('recStorageBadge');
+      try {
+        savedRecordings = await getAllRecordingsDB();
+      } catch (e) {
+        savedRecordings = [];
+        showRecError('Tidak dapat membaca penyimpanan audio lokal (IndexedDB).');
+      }
+
+      const totalBytes = savedRecordings.reduce((acc, r) => acc + (Number(r.sizeBytes) || 0), 0);
+      if (badgeEl) badgeEl.textContent = `${savedRecordings.length} rekaman • ${formatBytes(totalBytes)}`;
+      updateSantriDatalist();
+      updateNextTakeHint();
+      renderRecordingsListOnly();
+      setRecordingUI(isRecording);
+    }
+
+    /* =====================================================================
+       9. EVENT LISTENERS & INIT
+    ===================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateSelects();
+      document.getElementById('logDate').value = getTodayISO();
+
+      // Theme buttons
+      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+      // Navigation buttons
+      document.querySelectorAll('.nav-btn, .nav-btn-mob').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Onboarding
+      if (!state.onboarded) {
+        const ob = document.getElementById('onboardingModal');
+        ob.classList.remove('hidden'); ob.classList.add('flex');
+      }
+      document.getElementById('onboardingForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.user.name = document.getElementById('onboardName').value.trim() || "Sahabat Qur'an";
+        state.user.dailyTarget = Math.max(1, Number(document.getElementById('onboardTarget').value) || 5);
+        state.onboarded = true;
+        saveState();
+        const ob = document.getElementById('onboardingModal');
+        ob.classList.add('hidden'); ob.classList.remove('flex');
+        renderDashboard();
+        updateSantriDatalist();
+        showToast(`Ahlan wa sahlan, ${state.user.name}!`);
+      });
+
+      // Khatam quick calculator
+      document.getElementById('calcDailyInput').addEventListener('input', e => {
+        const val = Math.max(1, Number(e.target.value) || 1);
+        state.user.dailyTarget = val;
+        saveState();
+        renderDashboard();
+      });
+
+      // Surah filters
+      ['surahSearch', 'filterJuz', 'filterType', 'filterStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderSurahs);
+        document.getElementById(id).addEventListener('change', renderSurahs);
+      });
+
+      // Surah edit modal sync
+      const mRange = document.getElementById('modalAyatRange');
+      const mInput = document.getElementById('modalAyatInput');
+      const mPrev = document.getElementById('modalAyatPreview');
+      mRange.addEventListener('input', () => { mInput.value = mRange.value; mPrev.textContent = mRange.value; });
+      mInput.addEventListener('input', () => {
+        const max = activeModalSurah ? activeModalSurah.ayahs : 7;
+        const v = Math.max(0, Math.min(max, Number(mInput.value) || 0));
+        mRange.value = v; mPrev.textContent = v;
+      });
+      document.getElementById('modalMarkMutqin').addEventListener('click', () => {
+        if (!activeModalSurah) return;
+        mRange.value = activeModalSurah.ayahs;
+        mInput.value = activeModalSurah.ayahs;
+        mPrev.textContent = activeModalSurah.ayahs;
+      });
+      document.getElementById('modalMarkReset').addEventListener('click', () => {
+        mRange.value = 0; mInput.value = 0; mPrev.textContent = 0;
+      });
+      document.getElementById('modalRecordSurahBtn').addEventListener('click', () => {
+        if (!activeModalSurah) return;
+        const targetSurah = activeModalSurah.number;
+        closeSurahModal();
+        switchTab('rekam');
+        document.getElementById('recSantriInput').value = state.user.name || '';
+        document.getElementById('recSurahSelect').value = String(targetSurah);
+        syncRecSurahFields(false);
+        document.getElementById('recMainCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('closeSurahModal').addEventListener('click', closeSurahModal);
+      document.getElementById('surahEditForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!activeModalSurah) return;
+        const val = Math.max(0, Math.min(activeModalSurah.ayahs, Number(mInput.value) || 0));
+        state.progress[activeModalSurah.number] = val;
+        saveState();
+        renderSurahs();
+        renderDashboard();
+        showToast(`Progres ${activeModalSurah.latin} disimpan (${val}/${activeModalSurah.ayahs}).`);
+        closeSurahModal();
+      });
+
+      // Log surah change sync
+      document.getElementById('logSurah').addEventListener('change', syncLogBounds);
+
+      // Log form
+      document.getElementById('logForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const surahNum = Number(document.getElementById('logSurah').value);
+        const s = SURAHS.find(x => x.number === surahNum);
+        if (!s) return;
+        const from = Math.max(1, Math.min(s.ayahs, Number(document.getElementById('logFrom').value) || 1));
+        const to = Math.max(from, Math.min(s.ayahs, Number(document.getElementById('logTo').value) || from));
+        const type = document.getElementById('logType').value;
+        const entry = {
+          id: Date.now(),
+          date: document.getElementById('logDate').value || getTodayISO(),
+          type,
+          surahNumber: s.number,
+          surahName: s.latin,
+          from, to,
+          count: to - from + 1,
+          quality: document.getElementById('logQuality').value,
+          note: document.getElementById('logNote').value.trim()
+        };
+        state.logs.unshift(entry);
+        if (type === 'Ziyadah') {
+          state.progress[s.number] = Math.max(getMemorized(s.number), to);
+        }
+        saveState();
+        document.getElementById('logNote').value = '';
+        renderLogs();
+        renderSurahs();
+        renderDashboard();
+        showToast(`${type} ${s.latin} (${from}–${to}) berhasil dicatat!`);
+      });
+
+      // Log filters
+      document.querySelectorAll('.log-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeLogFilter = btn.dataset.logfilter;
+          renderLogs();
+        });
+      });
+      document.getElementById('logSearch').addEventListener('input', renderLogs);
+
+      // Settings form
+      document.getElementById('settingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.user.name = document.getElementById('settingsName').value.trim() || "Sahabat Qur'an";
+        state.user.dailyTarget = Math.max(1, Number(document.getElementById('settingsTarget').value) || 5);
+        saveState();
+        renderDashboard();
+        updateSantriDatalist();
+        showToast('Pengaturan profil berhasil diperbarui.');
+      });
+
+      // Reset Data
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', async () => {
+        if (isRecording) stopRecording();
+        stopActivePlayback(true);
+        localStorage.removeItem(STORAGE_KEY);
+        try { await clearAllRecordingsDB(); } catch (e) {}
+        state = defaultState();
+        state.onboarded = true;
+        saveState();
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        renderDashboard();
+        renderSurahs();
+        renderLogs();
+        await renderRecordings();
+        showToast('Seluruh data dan rekaman suara telah direset.');
+      });
+
+      // Voice recorder listeners
+      document.getElementById('recSurahSelect').addEventListener('change', () => syncRecSurahFields(false));
+      document.getElementById('recSantriInput').addEventListener('input', updateNextTakeHint);
+      document.getElementById('recFromAyat').addEventListener('input', updateNextTakeHint);
+      document.getElementById('recToAyat').addEventListener('input', updateNextTakeHint);
+
+      document.getElementById('recRecordBtn').addEventListener('click', () => {
+        if (isRecording) stopRecording();
+        else startRecording();
+      });
+
+      document.getElementById('recReplayBtn').addEventListener('click', () => {
+        if (savedRecordings.length) playRecordingById(savedRecordings[0].id);
+      });
+
+      document.getElementById('recLatestSeek').addEventListener('input', (e) => {
+        const latest = savedRecordings[0];
+        if (!latest || !activeAudioEl || activePlayingId !== latest.id) return;
+        const rawDur = activeAudioEl.duration;
+        const total = (Number.isFinite(rawDur) && rawDur > 0) ? rawDur : (latest.durationSec || 1);
+        try {
+          activeAudioEl.currentTime = (Number(e.target.value) / 100) * total;
+        } catch (err) {}
+      });
+
+      document.querySelectorAll('.rec-qeval-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!savedRecordings.length) return;
+          updateRecEvalStatus(savedRecordings[0].id, btn.dataset.qeval);
+        });
+      });
+
+      document.querySelectorAll('.rec-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recordingViewMode = btn.dataset.recview;
+          renderRecordingsListOnly();
+        });
+      });
+
+      document.querySelectorAll('.rec-status-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recordingStatusFilter = btn.dataset.recstatus;
+          renderRecordingsListOnly();
+        });
+      });
+
+      document.getElementById('recSearchInput').addEventListener('input', renderRecordingsListOnly);
+      document.getElementById('recFilterSurah').addEventListener('change', renderRecordingsListOnly);
+
+      // Edit Recording Modal listeners
+      document.getElementById('editRecSurah').addEventListener('change', () => syncEditRecSurahBounds(false));
+      document.getElementById('closeEditRecModalX').addEventListener('click', closeEditRecModal);
+      document.getElementById('cancelEditRecBtn').addEventListener('click', closeEditRecModal);
+      document.getElementById('editRecForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (pendingEditRecId === null) return;
+        const rec = savedRecordings.find(r => r.id === pendingEditRecId);
+        if (!rec) return;
+        const sVal = document.getElementById('editRecSurah').value;
+        const surahObj = sVal ? SURAHS.find(x => x.number === Number(sVal)) : null;
+
+        rec.santri = document.getElementById('editRecSantri').value.trim() || state.user.name || 'Santri';
+        if (surahObj) {
+          let f = Math.max(1, Math.min(surahObj.ayahs, Number(document.getElementById('editRecFrom').value) || 1));
+          let t = Math.max(1, Math.min(surahObj.ayahs, Number(document.getElementById('editRecTo').value) || f));
+          if (t < f) { const tmp = f; f = t; t = tmp; }
+          rec.surahNumber = surahObj.number;
+          rec.surahName = surahObj.latin;
+          rec.surahLabel = `${surahObj.number}. ${surahObj.latin}`;
+          rec.fromAyat = f;
+          rec.toAyat = t;
+        } else {
+          rec.surahNumber = null;
+          rec.surahName = '';
+          rec.surahLabel = '';
+          rec.fromAyat = null;
+          rec.toAyat = null;
+        }
+        rec.recType = document.getElementById('editRecType').value === "Muroja'ah" ? "Muroja'ah" : 'Ziyadah';
+        rec.evalStatus = EVAL_STATUSES.includes(document.getElementById('editRecStatus').value)
+          ? document.getElementById('editRecStatus').value
+          : 'Belum Dinilai';
+        rec.note = document.getElementById('editRecNote').value.trim();
+
+        closeEditRecModal();
+        try {
+          await saveRecordingDB(rec);
+          await renderRecordings();
+          showToast('Metadata & evaluasi rekaman berhasil diperbarui.');
+        } catch (err) {
+          showToast('Gagal menyimpan perubahan metadata rekaman.');
+        }
+      });
+
+      // Delete Recording Modal listeners
+      document.getElementById('cancelDeleteRecBtn').addEventListener('click', closeDeleteRecModal);
+      document.getElementById('confirmDeleteRecBtn').addEventListener('click', async () => {
+        if (pendingDeleteRecId === null) return;
+        const targetId = pendingDeleteRecId;
+        closeDeleteRecModal();
+        if (activePlayingId === targetId) stopActivePlayback(true);
+        try {
+          await deleteRecordingDB(targetId);
+          await renderRecordings();
+          showToast('Rekaman suara dihapus dari perangkat.');
+        } catch (e) {
+          showToast('Gagal menghapus rekaman.');
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (isRecording) stopRecording();
+        stopActivePlayback(false);
+      });
+
+      // Preload recording count silently & open default tab
+      loadRecordingsSilent();
+      switchTab('dashboard');
+    });
+  </script>
+
+  <script>
+    // PWA service worker: cache halaman aplikasi agar dapat dibuka kembali saat offline.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service worker belum dapat didaftarkan:", err);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
